@@ -84,7 +84,7 @@ The listing draft, permission justifications and reviewer test script are in `do
 Per Atlassian's distribution docs, a Forge app's installation link is created from the Developer Console after a `forge deploy --environment production` (`Distribution → Edit → Sharing or Sharing within organization`, select products, save, copy link). The same docs state that once an app is **submitted for listing on Marketplace**, it can no longer be shared via an installation link — to test such an app you copy the code into an unlicensed variant. Since judges must be able to install the app via an installation link (a hard submission requirement) while the Marketplace bonus needs a listing or review-ticket link, the plan is:
 
 1. **Judge app (unlisted sharing):** app A is registered as `premortem` (`ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006`); production deployed (v2.0.0); **Sharing with anyone** enabled for Jira + Confluence on 2026-12-20; installation link at the top of `docs/devpost-form.md`. Do **not** submit app A for listing.
-2. **Marketplace app:** register a second Forge app id for the same source (e.g. "Premortem Marketplace"), deploy to production, submit it for Marketplace listing, and keep its review-ticket or listing link for the Marketplace bonus write-up. If the app is approved, judges can alternatively install that listing; if not approved by judging time, the judge app link still works.
+2. **Marketplace app:** a second Forge app id for the same source (`premortem-marketplace`, `ari:cloud:ecosystem::app/1cd120b6-6f74-4427-9d44-72d4c1231492`) is registered and production deployed (v2.0.0, 2026-12-20); submit it for Marketplace listing (`docs/marketplace-listing-steps.md`) and keep its review-ticket or listing link for the Marketplace bonus write-up. If the app is approved, judges can alternatively install that listing; if not approved by judging time, the judge app link still works.
 
 Both registrations share the same source tree; only `app.id` in `app/manifest.yml` differs (managed locally at deploy time). The listing must not use a license field until sharing is no longer needed. This also has to be reflected in `docs/marketplace.md` when the review ticket is opened.
 
@@ -139,6 +139,6 @@ Every shot below must be recorded from a **tested deployed run** on a dev site w
 - [x] Push the finished tree to public GitHub (commit `163b4cf`, 2026-12-20)
 - [ ] Optional live checks: Rovo agent conversation, external MCP call, Teamwork Graph read, Forge LLM toggle-on path, edit/dismiss modals
 - [ ] Add `app.rovo` metadata when the manifest schema supports it (required from Jan 5, 2027)
-- [ ] Marketplace bonus: register a second app id for the same source, deploy production, submit for listing, paste review-ticket/listing link (keep judge app unlisted so its installation link keeps working)
+- [ ] Marketplace bonus: submit the second app (`premortem-marketplace`, already production deployed) for listing, paste review-ticket/listing link (keep judge app unlisted so its installation link keeps working)
 - [ ] Record public YouTube video under 5 minutes ending on a graded prediction, labeled by source
 - [ ] Complete Devpost form using `docs/devpost-form.md`; add video, installation link, repo link, Marketplace link; submit before Dec 22, 2026 10:00 pm GMT+2 (12:00 pm PT)

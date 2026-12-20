@@ -41,7 +41,7 @@ npm run import:data  # optional: re-import the public Apache Jira corpus (networ
 
 `data/public-jira-epics.json` is committed, so `backtest` and the app bundle do not need the import step.
 
-### Deploy and install (development installed at v2.7.0; production deployed at v2.0.0; sharing link pending)
+### Deploy and install (judge app installed in development at v2.7.0; production deployed at v2.0.0 and shared via installation link)
 
 `scripts/forge.sh` wraps the Forge CLI with a project-local Node 24 (the workspace's Node 25.7 is rejected by Forge CLI 16.2.0). It runs from `app/` automatically.
 
@@ -108,11 +108,13 @@ Verified locally in this workspace (December 2026):
 
 **Live defects found and fixed during verification (all deployed through 2.7.0):** missing `assertIssueKey` local binding in `jira.js`; Confluence-spaces loading effect cancelling its own request in the issue panel; wrong backtest metadata field in the project page (`evaluated closed epics`); misleading pending wording for the post-release window.
 
-**Not yet verified live:** Rovo agent conversation, external MCP call, Teamwork Graph read, Forge LLM call path (toggle-on), scheduled trigger timing beyond observed runs, and production/installation-link install. Production is deployed (v2.0.0) and the installation link is created, but the clean-account install test, Marketplace listing, video and Devpost submission are still pending.
+**Not yet verified live:** Rovo agent conversation, external MCP call, Teamwork Graph read, Forge LLM call path (toggle-on), scheduled trigger timing beyond observed runs, and production/installation-link install on a clean account. Production is deployed (v2.0.0), the installation link is created (see [docs/devpost-form.md](docs/devpost-form.md)), and a second app registration for Marketplace listing is deployed; the clean-account install test, Marketplace listing submission, video and Devpost submission are still pending.
 
 ---
 
 ## Architecture
+
+See [docs/architecture.md](docs/architecture.md) for the data-flow diagram, trust boundaries and provenance labels, and [docs/demo-script.md](docs/demo-script.md) for a timed under-5-minute demo script.
 
 ```
 packages/core/            Pure TypeScript, zero Forge imports — all business logic

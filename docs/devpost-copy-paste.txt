@@ -22,11 +22,17 @@ VIDEO DEMO LINK
 BUILT WITH TAGS
 Atlassian Forge, Jira Cloud, Confluence Cloud, Rovo Agents, Rovo MCP, Teamwork Graph, TypeScript, React, Forge UI Kit, Node.js, Forge KVS, Jira REST API v3, Confluence REST API v2, Vitest
 
+MARKETPLACE REVIEW TICKET / LISTING LINK
+[TODO: submit the Marketplace app (see docs/marketplace-listing-steps.md) and paste the review-ticket or listing link here. Do not submit the judge app.]
+
+BONUS PRIZE — Best Marketplace published app (use only after the Marketplace app is submitted for listing)
+Premortem is submitted for Marketplace listing as an unlicensed Forge app with no external egress, no required Forge LLM usage, documented scopes, privacy policy, terms and limits, a Jira issue panel and project page, a Confluence readiness brief, a confirm gate before any write, and 152 automated tests. Marketplace review ticket / listing link: [PASTE MARKETPLACE LINK HERE].
+
 BONUS PRIZES TO SELECT
 - Best Agents – Rovo/Assignable agents
 - Best app with Atlassian MCP
 - Best apps with Teamwork Graph integration
-- Best Marketplace published app — NOT CLAIMED (listing not submitted; judge app remains unlisted so its installation link works)
+- Best Marketplace published app — SECOND APP IS PRODUCTION DEPLOYED AND READY TO SUBMIT FOR LISTING; select this bonus only after submitting the Marketplace app and paste the review-ticket/listing link below. (Never submit the judge app for listing: it disables the judge installation link.)
 
 DESCRIPTION — copy everything between the lines into the Devpost "About the project" / description field
 --------------------------------------------------------------------------------
@@ -90,6 +96,24 @@ What's next
 Data and honesty
 
 Premortem does not train on a corpus of failed projects. It retrieves and measures patterns in existing Jira history. The precedent pool shipped for the demo is 145 real closed epics from the public Apache Software Foundation Jira (issues.apache.org/jira), imported directly through the public REST API (the build plan permitted this alternative to the Zenodo Public Jira Dataset dump: Montgomery, Lüders and Maalej, MSR 2022). Every public record links to its real issue key; backtest predictions are labeled Backtest (replayed) / Backtest (public data) in the app; live predictions are labeled Live. No synthetic data is used. Backtest coverage is 20% (29 of 145 epics had at least 5 comparable closed precedents at their planning cutoff); rollback never reached the 40% flag threshold; weak/unproven types are labeled as such. Predictions are only as good as the available history; Premortem does not claim to predict novel failures. Full limits: docs/limits.md in the repo.
+
+How it meets the Atlassian Forge requirement
+
+Premortem is a real Forge app running on Forge's Node runtime with a Forge manifest declaring native modules across four Atlassian capabilities: Jira (jira:issuePanel, jira:projectPage, Jira REST APIs), Confluence (REST v2 brief creation), Rovo (rovo:agent, rovo:action, rovo:mcp), and Teamwork Graph (read-only connected-context lookup), plus Forge storage (KVS), a scheduled trigger and an event trigger. The built-in Forge LLM module is used only when the installer opts in; everything works without it.
+
+Bonus prize write-ups
+
+Best Agents - Rovo/Assignable agents
+Premortem declares a rovo:agent ("Premortem Interrogator") with a resource prompt (app/prompts/interrogator.txt) and two reusable rovo:action tools shared with MCP: premortem_review(epic) and get_risk_patterns(component, limit?). The prompt makes the agent call premortem_review first, ask one question at a time in priority order, cite only keys/numbers present in tool output, state when only structural checks ran (insufficient precedent), and judge strictly against verified owners, future dates, or named mechanisms. The agent is intentionally read-only: creating briefs and Jira issues happens in the issue panel behind a human confirm gate and idempotent writes. Because Forge provides no automatic epic-to-agent assignment, the issue panel is the primary challenge entry point and the agent is the conversational front end over the same evidence engine and Judge rules.
+
+Best app with Atlassian MCP
+Premortem exposes a rovo:mcp server ("premortem-mcp") with two read-only tools shared with its Rovo actions:
+- get_risk_patterns(component, limit?) returns component failure patterns from closed history with rates, organization base rate, lift, confidence tier, thresholds and real issue citations (key, url, signal, epic); it returns insufficient_precedent honestly when the sample is too small.
+- premortem_review(epic) returns evidence mode, per-dimension readiness (n/m), top risks with citations or structural findings, open items, brief link, provenance and optional Teamwork Graph connected context.
+Endpoint: https://mcp.atlassian.com/forge/6007fe6b-a636-4cc1-b283-ab87f86ec006 (a site admin enables the tools). The repo also includes an open-source agent skill at skills/premortem/SKILL.md explaining how a third-party coding agent should use the two tools before planning work, and how not to invent citations or claim unproven rates.
+
+Best apps with Teamwork Graph integration
+Premortem consumes the Teamwork Graph API read-only during a challenge and during MCP evidence previews. It performs a direct jiraWorkItem lookup by ARI (ari:cloud:jira:{cloudId}:issue/{issueId}) using the read:graph:issue:jira scope, and guards every field because Teamwork Graph is in preview. Verified connected context (status, issue type, assignee) is shown in the challenge and review views, included in the Confluence readiness brief as a "Connected context (Teamwork Graph)" section, and returned by MCP premortem_review as connectedContext. The verified Teamwork Graph assignee is also added to the Judge's known-people list, so an owner name confirmed by the graph can satisfy the deterministic owner check. If the preview permission or fields are unavailable, the lookup returns null and the app behaves identically; all persistent patterns and grades stay in Forge storage (Teamwork Graph has no write API).
 
 --------------------------------------------------------------------------------
 END DESCRIPTION
