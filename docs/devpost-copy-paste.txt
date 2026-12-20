@@ -1,6 +1,11 @@
 CODEGIEST 2026 — DEVPOST COPY-PASTE SHEET
 ==========================================
 
+IMAGE ASSETS FOR DEVPOST
+- Thumbnail / cover image: docs/assets/premortem-card.png (1200x630)
+- How-it-works diagram for the description or gallery: docs/assets/premortem-flow.png (1200x760)
+- Source HTML: docs/assets/premortem-card.html and docs/assets/premortem-flow.html (the PNGs are rendered from them)
+
 PROJECT NAME
 Premortem
 
@@ -36,6 +41,20 @@ BONUS PRIZES TO SELECT
 
 DESCRIPTION — copy everything between the lines into the Devpost "About the project" / description field
 --------------------------------------------------------------------------------
+
+The 30-second version
+
+Imagine a team is about to start a Jira epic called "Checkout migration". Six months later it slips, scope grew, ownership changed, nobody wrote a rollback plan, and testing happened at the end. The evidence was already in Jira — similar epics slipped, children were added after kickoff, bugs appeared after release — but nobody connected the new epic to the old ones before starting. Premortem does that. It challenges an epic with real evidence from your own Jira history, asks five strict questions, writes a Confluence readiness brief and Jira risk issues only after a human confirms, and then grades whether its warnings came true.
+
+Who it is for: engineering managers, tech leads and product owners who plan epics in Jira and are tired of repeating the same delivery failures. It works on any Jira Cloud project; Confluence is used for the readiness brief. It does not read GitHub code or replace Jira — it uses the delivery evidence that already lives in Jira.
+
+What the user sees (Jira issue panel, Confluence brief, project track record):
+
+1. Open an epic in Jira. A Premortem panel appears. Click "Challenge this epic".
+2. Premortem reads the epic and compares it with closed epics in your history, showing real issue keys as citations. If there are fewer than five comparable closed epics, it says "insufficient precedent" and runs structural checks only.
+3. Five questions, one at a time: dependencies, scope, ownership, rollback, testing. Answers are accepted only with a verified person, a concrete future date, or a named mechanism (ticket, URL, runbook, flag, test suite). Vague answers are rejected; skipped questions stay flagged.
+4. A review screen proposes risks with evidence. The user can approve, edit (including owner) or dismiss with a reason. A Confluence space is chosen and the user clicks "Confirm & create". Only then are a Confluence readiness brief and the approved Jira risk issues created.
+5. When the epic closes, Premortem grades each prediction Hit, Miss or Unknown using deterministic signals. Unknown is never counted as a hit. The project's "Premortem track record" page shows live results alongside a time-forward backtest on real public Jira history, with per-type confidence tiers and real citations.
 
 Inspiration
 

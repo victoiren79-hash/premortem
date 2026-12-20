@@ -4,8 +4,8 @@ This project has two Forge app registrations of the same source:
 
 | App | App id | Purpose | State |
 |---|---|---|---|
-| Judge app (`premortem`) | `ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006` | Judge installation link; **never submit for listing** | Production deployed (v2.1.0); Sharing with anyone for Jira + Confluence; installation link in `docs/devpost-form.md` |
-| Marketplace app (`premortem-marketplace`) | `ari:cloud:ecosystem::app/1cd120b6-6f74-4427-9d44-72d4c1231492` | Submit for Marketplace listing; provide listing or review-ticket link for the bonus prize | Production deployed (v2.1.0) on 2026-12-20; listing not submitted yet |
+| Judge app (`premortem`) | `ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006` | Judge installation link; **never submit for listing** | Production deployed (v2.2.0); Sharing with anyone for Jira + Confluence; installation link in `docs/devpost-form.md` |
+| Marketplace app (`premortem-marketplace`) | `ari:cloud:ecosystem::app/1cd120b6-6f74-4427-9d44-72d4c1231492` | Submit for Marketplace listing; provide listing or review-ticket link for the bonus prize | Production deployed (v2.2.0) on 2026-12-20; listing not submitted yet |
 
 `app/manifest.yml` in this repository points at the **judge app**. The Marketplace app was
 registered and deployed to production separately with a temporary manifest swap, then the manifest
