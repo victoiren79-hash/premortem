@@ -2,7 +2,7 @@
 
 Hackathon: **Codegeist 2026: Build with context. Ship with confidence.**
 Submission deadline on the page: **Dec 22, 2026, 10:00 pm GMT+2** (Official Rules: Dec 22, 2026, 12:00 pm Pacific Time).
-Status: draft text ready. The app is registered (`ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006`), deployed to **development** (v2.7.0) and **production** (v2.0.0, 2026-12-20), installed for Jira + Confluence on `premortem.atlassian.net`, and live-verified end to end on 2026-12-20 (issue panel, structural interview, deterministic Judge, review/confirm gate creating the Confluence brief + SCRUM-3…SCRUM-7, track record, public import of 145 epics / 55 predictions / 44% vs 28% / 1.57×, backfill of SCRUM-2, and calibration via both triggers: 3 unknown, 2 pending, 0 errors). Items marked **[TODO]** need the judge installation link, the recorded video, or the user's Marketplace account.
+Status: draft text ready. The app is registered (`ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006`), deployed to **development** (v2.7.0) and **production** (v2.0.0, 2026-12-20), installed for Jira + Confluence on `premortem.atlassian.net`, and live-verified end to end on 2026-12-20 (issue panel, structural interview, deterministic Judge, review/confirm gate creating the Confluence brief + SCRUM-3…SCRUM-7, track record, public import of 145 epics / 55 predictions / 44% vs 28% / 1.57×, backfill of SCRUM-2, and calibration via both triggers: 3 unknown, 2 pending, 0 errors). The judge installation link is created and live (Sharing with anyone, Jira + Confluence). Remaining **[TODO]** items are the recorded video and the Marketplace account. The finished code is pushed to public GitHub (commit `163b4cf`, 2026-12-20).
 
 ## Project fields
 
@@ -13,10 +13,10 @@ Status: draft text ready. The app is registered (`ari:cloud:ecosystem::app/6007f
   - Best Agents – Rovo/Assignable agents (`rovo:agent` module + reusable `rovo:action` tools)
   - Best app with Atlassian MCP (`rovo:mcp` module exposing `get_risk_patterns` and `premortem_review`)
   - Best apps with Teamwork Graph integration (consumes the Teamwork Graph API read-only for connected context)
-  - Best Marketplace published app **[TODO: submit listing / open review ticket; paste link]**
-- **"Try it out" / installation link:** **[TODO: create in Developer Console → Distribution → Sharing; paste link]**
+  - Best Marketplace published app — not submitted (submitting the judge app for listing would disable its installation link; a second app registration is required — see `docs/marketplace.md`)
+- **"Try it out" / installation link:** https://developer.atlassian.com/console/install/6007fe6b-a636-4cc1-b283-ab87f86ec006?signature=AYABeOvqgmHPG%2FiJDlcFSrBu9yAAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBYVa1ryogM6dM2yq8BFnzfwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDKh3LHdd%2F02rDfd9vQIBEIA7pP0bw%2BGWk3Ut1yN0hBeBo7iwendyA9HyVovajKd63jT3jwTjRzAas9cVLAU5tpVfMtXyaCvMk%2FyaZBkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgG7ztgJHaw1ZCzzLZzE1jT6AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM5S%2FnECwv0Plc8v5LAgEQgDtLR%2Fa5nyFn9AqTgho1PqTcQtHHnpV7c8EaTx5uWpsaKPLZEYKRnZrbtk2r64HE%2BaCdvuOise%2FozQ92LAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAZUNZCgb65UuJspc87NEh4EAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzsHFeElcMVtthPqv4CARCAO4BSXVR7FWwPul2Z5smwMPBKgRR6cvULTj6Qi51Fkabi%2BrQb3AZYoeu9ydaYK9E864%2BZa32oKAplWv9rAgAAAAAMAAAQAAAAAAAAAAAAAAAAACA%2F%2BDpuDb0aTxaQBujZtHv%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJQM1RtjC%2FQf5VnirlLVRKkZRwywkLlcqQgTg6DBfn0RqqrJhGxk9lDLHhIcRvmq9MKqh2ny6UGGZtRmBCpR7RtJR4%3D&product=jira&product=confluence
 - **Video demo link (public YouTube, under 5 minutes):** **[TODO: record from a tested deployed run ending on a graded prediction, labeled by source]**
-- **Public repo:** https://github.com/victoiren79-hash/premorten **[TODO: commit and push with user approval]**
+- **Public repo:** https://github.com/victoiren79-hash/premorten (pushed 2026-12-20, commit `163b4cf`)
 - **Built with (tags):** Atlassian Forge, Jira Cloud, Confluence Cloud, Rovo Agents, Rovo MCP, Teamwork Graph, TypeScript, React, Forge UI Kit, Node.js, Forge KVS, Jira REST API v3, Confluence REST API v2, Vitest
 
 ## Description
@@ -82,7 +82,7 @@ Premortem does not train on a corpus of failed projects. It retrieves and measur
 
 Prerequisites: a Jira Cloud site with **Confluence** enabled (a free Atlassian Cloud developer site works), and admin permission to install the app. Site history is per-installation and starts empty.
 
-1. Open the installation link **[TODO]** and install on your site (Jira and Confluence). Grant the requested scopes.
+1. Open the installation link above and install on your site (Jira and Confluence). Grant the requested scopes.
 2. **Structural-only run (fresh install):** open an epic that has child issues → open the **Premortem** issue panel. The intro shows 0 closed epics and explains structural checks. Click **Challenge this epic**. The mode badge reads "Structural only". Answer the five questions — try a specific answer ("Alex Owner owns … by 2027-01-15 under PROJ-123") and a vague one ("we will manage scope as we go") to see Accepted vs Vague, or skip. Review the proposed risks (edit one, dismiss one with a reason), choose a Confluence space, and click **Confirm & create**. Verify nothing was created before that click, and that the Confluence brief and approved Jira risk issues exist afterwards.
 3. **Seeded run (public backtest history):** open any project → **Premortem track record** → click **Import public backtest data**. This stores the bundled 145 real closed Apache Jira epics (labeled public data) and reruns the time-forward backtest in-app. The track record shows 55 backtest predictions and the metrics above.
 4. **Site history run:** on the project page click **Backfill closed epics from {PROJECT}** (up to 5 previously unseen resolved epics per click; clicking again fetches the next batch). Challenge an epic in the same project/component to see precedent-based risks with real citations to your own closed epics.
@@ -113,7 +113,7 @@ Premortem consumes the Teamwork Graph API read-only during a challenge and durin
 
 ### Best Marketplace published app
 
-Listing draft, scopes justification, reviewer test script and pre-submission checklist: `docs/marketplace.md`. App id `ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006` is registered, installed for development on `premortem.atlassian.net`, live-verified end to end, and deployed to production (v2.0.0). **[TODO: submit for Marketplace listing, paste the listing or review-ticket link here.]**
+Listing draft, scopes justification, reviewer test script and pre-submission checklist: `docs/marketplace.md`. App id `ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006` is registered, installed for development on `premortem.atlassian.net`, live-verified end to end, deployed to production (v2.0.0), and shared via an installation link (2026-12-20). The Marketplace listing has not been submitted yet; a second app registration would be needed so the judge installation link stays valid.
 
 ## Rules checklist mapping
 
@@ -121,9 +121,9 @@ Listing draft, scopes justification, reviewer test script and pre-submission che
 |---|---|---|
 | Built on Forge and integrates ≥1 Atlassian product/capability | Forge manifest with Jira issue panel + project page, Confluence brief, Rovo agent/actions, Rovo MCP, Teamwork Graph, triggers, KVS, optional Forge LLM | Implemented, deployed to development, installed on `premortem.atlassian.net`, and live-verified end to end (panel, challenge, Judge, confirm gate, Confluence brief, Jira issues, track record, import, backfill, event + scheduled calibration) |
 | Category: Apps for Software Teams | Epic readiness + engineering risk patterns for dev teams | Selected |
-| Installable in judge environment via installation link | Production deployed (v2.0.0); Developer Console Distribution → Sharing link; instructions above | **[TODO]** installation link |
+| Installable in judge environment via installation link | Production deployed (v2.0.0); Sharing with anyone for Jira + Confluence; link at the top of this document | **Link created 2026-12-20**; fresh-account install test pending |
 | Under-5-minute public YouTube video showing the app working | Script in `docs/submission.md`; record from a tested deployed run; ends on a graded prediction labeled by source | **[TODO]** |
-| Instructions for all configuration steps/integrations | Above + `README.md`, `docs/marketplace.md` (enable MCP tools/admin, Confluence site, optional Teamwork Graph/LLM) | Written; verify live |
+| Instructions for all configuration steps/integrations | Above + `README.md`, `docs/marketplace.md` (enable MCP tools/admin, Confluence site, optional Teamwork Graph/LLM) | Written; core steps live-verified |
 | Explanation of how project meets main technology requirement | "How it meets the Atlassian Forge requirement" section above | Written |
 | Original work, no third-party IP violation | Original code (MIT). Public Apache Jira data used with attribution; no third-party trademarks/logos/music in the app or video; Apache and Jira issue keys are referenced factually | OK |
 | Eligible for bonuses | Best Agents (`rovo:agent` + `rovo:action`), MCP (`rovo:mcp`), Teamwork Graph (API consumer), Marketplace (listing/review ticket) | Marketplace + live checks pending |
@@ -134,9 +134,8 @@ Done already: Atlassian account + Jira Cloud site with Confluence (`premortem.at
 
 Still needed:
 
-1. **Approve remaining external actions:** Developer Console → Distribution → Sharing to generate the judge installation link, registering a second app id for the Marketplace listing, opening the Marketplace review ticket, and git commit/push.
-2. **Browser access** to the Atlassian Developer Console → app → **Distribution → Edit → Sharing**, select Jira (and Confluence), save, copy the **installation link** for the Devpost "Try it out" field.
-3. **Optional:** create a fresh epic with 2–3 child issues if you want extra footage for the video (edit/dismiss risk modal, precedent-based risks).
-4. **Record the video** (OBS/browser) from the live site in Chrome; upload publicly to YouTube (under 5 minutes).
-5. **Marketplace bonus:** in the Marketplace vendor portal submit the app for listing (production deployment required) and copy the **review ticket link**. Because submitting for listing disables installation-link sharing on that app, keep the judge-facing install link on a separate unlisted app registration of the same code (see `docs/submission.md` → "Installation link vs Marketplace listing").
-6. **Paste links into Devpost**, check eligibility/original-work declaration, and submit before **Dec 22, 2026, 10:00 pm GMT+2** (12:00 pm PT).
+1. ~~Production deploy, sharing link, git push~~ — done 2026-12-20 (production v2.0.0; installation link created; code pushed at commit `163b4cf`).
+2. **Optional:** create a fresh epic with 2–3 child issues if you want extra footage for the video (edit/dismiss risk modal, precedent-based risks).
+3. **Record the video** from the live site in Chrome; upload publicly to YouTube (under 5 minutes).
+4. **Marketplace bonus (optional, if time):** a second app registration is needed so submitting for Marketplace listing does not disable the judge installation link (see `docs/submission.md` → "Installation link vs Marketplace listing").
+5. **Paste the video link and repo link into Devpost**, check eligibility/original-work declaration, and submit before **Dec 22, 2026, 10:00 pm GMT+2** (12:00 pm PT).
