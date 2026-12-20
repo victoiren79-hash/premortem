@@ -76,7 +76,7 @@ See [STATUS.md](STATUS.md) for the exact post-deploy verification checklist and 
 
 **Seeded run:**
 
-1. On the project page, click **Import public backtest data** — stores 145 real closed Apache Jira epics (labeled public data) and reruns the time-forward backtest inside the installation. The track record shows 55 backtest predictions and the metrics in [Backtest results](#backtest-results).
+1. Open any project → **More** → **Premortem track record**, then click **Import public backtest data** — stores 145 real closed Apache Jira epics (labeled public data) and reruns the time-forward backtest inside the installation. The track record shows 55 backtest predictions and the metrics in [Backtest results](#backtest-results).
 2. Optionally click **Backfill closed epics from {PROJECT}** (up to 5 previously unseen resolved epics per click; clicking again fetches the next batch) to add the site's own history, then challenge an epic with overlapping components/labels/people to see precedent-based risks citing those epics.
 3. Confirm a brief, close the epic, then click **Check calibration now** (or wait for the hourly trigger) to see predictions graded hit/miss/unknown with reasons.
 4. Ask Rovo "Challenge epic PROJ-123" or call the MCP tools from an external client (see [MCP and Rovo](#mcp-and-rovo)).
