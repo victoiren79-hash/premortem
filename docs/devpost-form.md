@@ -2,7 +2,7 @@
 
 Hackathon: **Codegeist 2026: Build with context. Ship with confidence.**
 Submission deadline on the page: **Dec 22, 2026, 10:00 pm GMT+2** (Official Rules: Dec 22, 2026, 12:00 pm Pacific Time).
-Status: draft text ready. The app is registered (`ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006`), deployed to **development** (v2.7.0) and **production** (v2.0.0, 2026-12-20), installed for Jira + Confluence on `premortem.atlassian.net`, and live-verified end to end on 2026-12-20 (issue panel, structural interview, deterministic Judge, review/confirm gate creating the Confluence brief + SCRUM-3…SCRUM-7, track record, public import of 145 epics / 55 predictions / 44% vs 28% / 1.57×, backfill of SCRUM-2, and calibration via both triggers: 3 unknown, 2 pending, 0 errors). The judge installation link is created and live (Sharing with anyone, Jira + Confluence). Remaining **[TODO]** items are the recorded video and the Marketplace account. The finished code is pushed to public GitHub (commit `163b4cf`, 2026-12-20).
+Status: draft text ready. The app is registered (`ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006`), deployed to **development** (v2.8.0) and **production** (v2.1.0, 2026-12-20), installed for Jira + Confluence on `premortem.atlassian.net`, and live-verified end to end on 2026-12-20 (issue panel, structural interview, deterministic Judge, review/confirm gate creating the Confluence brief + SCRUM-3…SCRUM-7, track record, public import of 145 epics / 55 predictions / 44% vs 28% / 1.57×, backfill of SCRUM-2, and calibration via both triggers: 3 unknown, 2 pending, 0 errors). The judge installation link is created and live (Sharing with anyone, Jira + Confluence). Remaining **[TODO]** items are the recorded video and the Marketplace account. The finished code is pushed to public GitHub (commit `163b4cf`, 2026-12-20).
 
 ## Project fields
 
@@ -36,6 +36,10 @@ Premortem is a Forge app with a Jira issue panel, a Jira project page, a Conflue
 5. **Review and confirm gate.** The user sees a per-dimension readiness summary and proposed risks, and can approve, edit or dismiss each risk with a reason and an optional owner. **Nothing is written to Jira or Confluence until the user clicks Confirm & create.** Confirming creates a readiness brief page in Confluence and the approved risk issues in Jira, idempotently (retries and double clicks cannot duplicate them).
 6. **Calibration and track record.** Predictions are stored when the challenge starts. An hourly scheduled Forge trigger and a Jira issue-updated trigger grade them hit, miss or unknown using the same mechanical signals; the user can also click **Check calibration now**. Unknown is never counted as a hit. The project page shows Live predictions, Backtest (replayed) predictions and Backtest (public data) predictions with hit rate, base rate, lift, confidence tiers, unknowns and real issue citations.
 7. **Rovo agent and MCP.** `get_risk_patterns(component, limit?)` and `premortem_review(epic)` are shared by the Rovo agent ("Premortem Interrogator") and the `rovo:mcp` server. Both are read-only. An external coding agent can pull the organization's failure patterns and an epic's readiness review before planning.
+
+### Design and user experience
+
+Premortem is built with Forge UI Kit 2 and Atlassian Design System components. The Jira issue panel is one guided workspace with four visible stages (Evidence → Interview → Review → Track record) and five states: onboarding, interview, risk review, tracking, and graded. Onboarding explains the flow in three numbered steps before the primary action. During the interview, a progress bar and per-dimension state lozenges show exactly what is accepted and what stays flagged; every risk card carries a basis badge (Precedent with rate, or Structural), a confidence tier, evidence citations, and approve/edit/dismiss controls. The Confirm & create button stays disabled until a Confluence space is chosen, and the panel states that nothing is written before that click. Loading, empty, error and success states are explicit. The Jira project page turns the track record into summary cards, per-type tables with hit rate / base rate / lift / tiers, source filters (Live, Backtest replayed, Backtest public data), prediction cards with real citations, and explicit provenance and limits. Colour is never the only signal; every status has text and an icon or label. The Rovo agent and MCP tools reuse the same read-only evidence model.
 
 ### How we built it
 
@@ -113,7 +117,7 @@ Premortem consumes the Teamwork Graph API read-only during a challenge and durin
 
 ### Best Marketplace published app
 
-Listing draft, scopes justification, reviewer test script and pre-submission checklist: `docs/marketplace.md`. The judge app (`ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006`) is registered, installed for development on `premortem.atlassian.net`, live-verified end to end, deployed to production (v2.0.0), and shared via an installation link (2026-12-20); it must remain unlisted. The separate Marketplace app (`premortem-marketplace`, `ari:cloud:ecosystem::app/1cd120b6-6f74-4427-9d44-72d4c1231492`) is production deployed (v2.0.0) and ready for listing submission. **[TODO: submit the Marketplace app for listing and paste the listing or review-ticket link here.]**
+Listing draft, scopes justification, reviewer test script and pre-submission checklist: `docs/marketplace.md`. The judge app (`ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006`) is registered, installed for development on `premortem.atlassian.net`, live-verified end to end, deployed to production (v2.1.0), and shared via an installation link (2026-12-20); it must remain unlisted. The separate Marketplace app (`premortem-marketplace`, `ari:cloud:ecosystem::app/1cd120b6-6f74-4427-9d44-72d4c1231492`) is production deployed (v2.1.0) and ready for listing submission. **[TODO: submit the Marketplace app for listing and paste the listing or review-ticket link here.]**
 
 ## Rules checklist mapping
 
@@ -121,7 +125,7 @@ Listing draft, scopes justification, reviewer test script and pre-submission che
 |---|---|---|
 | Built on Forge and integrates ≥1 Atlassian product/capability | Forge manifest with Jira issue panel + project page, Confluence brief, Rovo agent/actions, Rovo MCP, Teamwork Graph, triggers, KVS, optional Forge LLM | Implemented, deployed to development, installed on `premortem.atlassian.net`, and live-verified end to end (panel, challenge, Judge, confirm gate, Confluence brief, Jira issues, track record, import, backfill, event + scheduled calibration) |
 | Category: Apps for Software Teams | Epic readiness + engineering risk patterns for dev teams | Selected |
-| Installable in judge environment via installation link | Production deployed (v2.0.0); Sharing with anyone for Jira + Confluence; link at the top of this document | **Link created 2026-12-20**; fresh-account install test pending |
+| Installable in judge environment via installation link | Production deployed (v2.1.0); Sharing with anyone for Jira + Confluence; link at the top of this document | **Link created 2026-12-20**; fresh-account install test pending |
 | Under-5-minute public YouTube video showing the app working | Script in `docs/submission.md`; record from a tested deployed run; ends on a graded prediction labeled by source | **[TODO]** |
 | Instructions for all configuration steps/integrations | Above + `README.md`, `docs/marketplace.md` (enable MCP tools/admin, Confluence site, optional Teamwork Graph/LLM) | Written; core steps live-verified |
 | Explanation of how project meets main technology requirement | "How it meets the Atlassian Forge requirement" section above | Written |
@@ -130,11 +134,11 @@ Listing draft, scopes justification, reviewer test script and pre-submission che
 
 ## Exact steps still needed from the account owner
 
-Done already: Atlassian account + Jira Cloud site with Confluence (`premortem.atlassian.net`), Forge CLI login saved on this machine, Developer Space **Premortem**, app registered, lint passed, development deploy v2.7.0, development install for Jira and Confluence, production deploy v2.0.0 (2026-12-20), and live end-to-end verification on test epic SCRUM-2 (including Confluence brief, Jira risk issues SCRUM-3…SCRUM-7, public backtest import, backfill, and trigger + scheduled calibration).
+Done already: Atlassian account + Jira Cloud site with Confluence (`premortem.atlassian.net`), Forge CLI login saved on this machine, Developer Space **Premortem**, app registered, lint passed, development deploy v2.8.0, development install for Jira and Confluence, production deploy v2.1.0 (2026-12-20), and live end-to-end verification on test epic SCRUM-2 (including Confluence brief, Jira risk issues SCRUM-3…SCRUM-7, public backtest import, backfill, and trigger + scheduled calibration).
 
 Still needed:
 
-1. ~~Production deploy, sharing link, git push~~ — done 2026-12-20 (production v2.0.0; installation link created; code pushed at commit `163b4cf`).
+1. ~~Production deploy, sharing link, git push~~ — done 2026-12-20 (production v2.1.0; installation link created; code pushed at commit `163b4cf`).
 2. **Optional:** create a fresh epic with 2–3 child issues if you want extra footage for the video (edit/dismiss risk modal, precedent-based risks).
 3. **Record the video** from the live site in Chrome; upload publicly to YouTube (under 5 minutes).
 4. **Marketplace bonus (optional, if time):** a second app registration is needed so submitting for Marketplace listing does not disable the judge installation link (see `docs/submission.md` → "Installation link vs Marketplace listing").

@@ -35,6 +35,37 @@ import {
   styles,
 } from "./ui.jsx";
 
+const CHALLENGE_STAGES = ["1. Evidence", "2. Interview", "3. Review", "4. Track record"];
+
+function stageIndexFor(session) {
+  if (!session) return 0;
+  if (session.status === "in_challenge") return 1;
+  if (session.status === "briefed") return 2;
+  return 3;
+}
+
+function StageFlow({ session }) {
+  const current = stageIndexFor(session);
+  return (
+    <Box xcss={styles.subtle}>
+      <Stack space="space.050">
+        <Muted>Challenge stages</Muted>
+        <Inline space="space.050" shouldWrap>
+          {CHALLENGE_STAGES.map((label, index) => (
+            <Lozenge
+              key={label}
+              appearance={index === current ? "information" : index < current ? "success" : "default"}
+            >
+              {index < current ? "✓ " : index === current ? "● " : "○ "}
+              {label}
+            </Lozenge>
+          ))}
+        </Inline>
+      </Stack>
+    </Box>
+  );
+}
+
 function Onboarding({ issueType, state, onChallenge, busy, llmEnabled = false, onToggleLlm }) {
   const history = state?.history ?? { total: 0, bySource: {} };
   const backtest = state?.backtest ?? null;
@@ -54,6 +85,14 @@ function Onboarding({ issueType, state, onChallenge, busy, llmEnabled = false, o
               It then tracks whether its predictions came true.
             </Text>
           </Stack>
+          <Box xcss={styles.subtle}>
+            <Stack space="space.050">
+              <Text size="small" weight="semibold">What happens when you challenge</Text>
+              <Muted>1. Premortem reads this epic and finds comparable closed epics — or runs structural checks if there are not enough.</Muted>
+              <Muted>2. It asks five strict questions (dependencies, scope, ownership, rollback, testing) and rejects vague answers.</Muted>
+              <Muted>3. You review proposed risks; Confirm &amp; create writes the Confluence brief and Jira risk issues, then tracks predictions until grading.</Muted>
+            </Stack>
+          </Box>
           {!isEpic && (
             <SectionMessage appearance="information" title="Not an epic">
               <Text>
@@ -955,7 +994,10 @@ export default function IssuePanelApp() {
   return (
     <Stack space="space.150">
       <Inline spread="space-between" alignBlock="center" shouldWrap>
-        <Heading as="h2" size="small">Premortem</Heading>
+        <Stack space="space.025">
+          <Heading as="h2" size="small">Premortem</Heading>
+          <Muted>Catch repeat failures before they ship</Muted>
+        </Stack>
         {session && (
           <Inline space="space.050" shouldWrap>
             <Lozenge appearance={session.mode === "precedent" ? "information" : "warning"}>
@@ -974,6 +1016,8 @@ export default function IssuePanelApp() {
           </Inline>
         )}
       </Inline>
+
+      <StageFlow session={session} />
 
       <ErrorBanner message={error} />
       {notice && (

@@ -4,7 +4,7 @@
 
 Premortem is a real Atlassian Forge app (Jira issue panel + project page, Rovo agent, Rovo MCP server, Confluence readiness brief, scheduled calibration). It is built for the **Atlassian Codegeist 2026** hackathon, category **Apps for Software Teams**.
 
-> **Status:** the core engine, Forge backend, UI Kit surfaces, data pipeline, backtest, Judge evaluation and documentation are implemented and pass local verification (152 tests, manifest schema validation, logged-in Forge lint). The app is registered in the **Premortem** Forge Developer Space (app id `ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006`), **deployed to the development environment (version 2.7.0)**, and **installed for Jira and Confluence on `premortem.atlassian.net`**. It was **live-verified end to end on 2026-12-20**: issue panel onboarding, structural interview, Judge accept/vague/skip verdicts, review, confirm gate writing the Confluence brief + 5 Jira risk issues, project track-record page, public backtest import (55 predictions, 44% vs 28% base rate, 1.57× lift), backfill of the closed SCRUM-2 test epic, and calibration via both the epic-updated trigger and the scheduled job (3 unknown, 2 pending, unknown never counted as a hit, 0 errors). Production is deployed (2026-12-20, first production deployment, version 2.0.0), the judge installation link is live (Sharing with anyone, Jira + Confluence), and the code is pushed to public GitHub (commit `163b4cf`). Marketplace listing, video, Devpost submission and live Rovo/MCP/Teamwork Graph/LLM-toggle checks are still pending. See [Verification status](#verification-status) and [STATUS.md](STATUS.md); the Devpost copy-paste pack is in [docs/devpost-form.md](docs/devpost-form.md).
+> **Status:** the core engine, Forge backend, UI Kit surfaces, data pipeline, backtest, Judge evaluation and documentation are implemented and pass local verification (152 tests, manifest schema validation, logged-in Forge lint). The app is registered in the **Premortem** Forge Developer Space (app id `ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006`), **deployed to the development environment (version 2.8.0)**, and **installed for Jira and Confluence on `premortem.atlassian.net`**. It was **live-verified end to end on 2026-12-20**: issue panel onboarding, structural interview, Judge accept/vague/skip verdicts, review, confirm gate writing the Confluence brief + 5 Jira risk issues, project track-record page, public backtest import (55 predictions, 44% vs 28% base rate, 1.57× lift), backfill of the closed SCRUM-2 test epic, and calibration via both the epic-updated trigger and the scheduled job (3 unknown, 2 pending, unknown never counted as a hit, 0 errors). Production is deployed (2026-12-20, first production deployment, version 2.1.0), the judge installation link is live (Sharing with anyone, Jira + Confluence), and the code is pushed to public GitHub (commit `163b4cf`). Marketplace listing, video, Devpost submission and live Rovo/MCP/Teamwork Graph/LLM-toggle checks are still pending. See [Verification status](#verification-status) and [STATUS.md](STATUS.md); the Devpost copy-paste pack is in [docs/devpost-form.md](docs/devpost-form.md).
 
 ---
 
@@ -41,7 +41,7 @@ npm run import:data  # optional: re-import the public Apache Jira corpus (networ
 
 `data/public-jira-epics.json` is committed, so `backtest` and the app bundle do not need the import step.
 
-### Deploy and install (judge app installed in development at v2.7.0; production deployed at v2.0.0 and shared via installation link)
+### Deploy and install (judge app installed in development at v2.8.0; production deployed at v2.1.0 and shared via installation link)
 
 `scripts/forge.sh` wraps the Forge CLI with a project-local Node 24 (the workspace's Node 25.7 is rejected by Forge CLI 16.2.0). It runs from `app/` automatically.
 
@@ -59,7 +59,7 @@ scripts/forge.sh install --site premorten.atlassian.net --product Confluence -e 
 
 Current installations: **Jira** and **Confluence** on `premortem.atlassian.net` (development environment, app id `ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006`). After deploying code changes, run `forge install --upgrade` if the deploy reports new scopes.
 
-For the **judge installation link**, production is already deployed (`scripts/forge.sh deploy -e production`, v2.0.0); in the Atlassian Developer Console → your app → **Distribution** → **Edit** → choose **Sharing** (or Sharing within organization) → select the products (**Jira and Confluence**; the brief uses Confluence) → Save → copy the installation link. Once an app is submitted for Marketplace listing it can no longer be shared via an installation link; see "Installation link vs Marketplace listing" in [docs/submission.md](docs/submission.md).
+For the **judge installation link**, production is already deployed (`scripts/forge.sh deploy -e production`, v2.1.0); in the Atlassian Developer Console → your app → **Distribution** → **Edit** → choose **Sharing** (or Sharing within organization) → select the products (**Jira and Confluence**; the brief uses Confluence) → Save → copy the installation link. Once an app is submitted for Marketplace listing it can no longer be shared via an installation link; see "Installation link vs Marketplace listing" in [docs/submission.md](docs/submission.md).
 
 After install:
 
@@ -97,7 +97,7 @@ Verified locally in this workspace (December 2026):
 | Judge evaluation | 55/55 deterministic agreement (100%), 5/5 gaming cases rejected, 6/6 LLM-safety fixtures ([docs/judge-eval.md](docs/judge-eval.md)) |
 | Manifest schema (`@forge/manifest` 13.11.0 `validate()`) | `success: true`, 0 errors; all 7 declared scopes present in the Forge scope registry |
 | Logged-in `forge lint` (CLI 16.2.0) | **0 errors**, 1 warning: `app.rovo` metadata is required from 5 Jan 2027 but rejected by the installed manifest schema 13.11.0 |
-| `forge register` / `forge deploy -e development` | registered `premortem` in Developer Space **Premortem**; currently deployed version **2.7.0**; Forge bundle/lint on upload succeeded |
+| `forge register` / `forge deploy -e development` | registered `premortem` in Developer Space **Premortem**; currently deployed version **2.8.0**; Forge bundle/lint on upload succeeded |
 | `forge install` | installed for **Jira** and **Confluence** on `premortem.atlassian.net` (development) |
 | **Live issue panel + interview (2026-12-20)** | SCRUM-2 (Checkout migration): onboarding, structural mode, deterministic template question, Forge LLM off, vague answer rejected, specific date/mechanism answers accepted, skipped question flagged |
 | **Live review + confirm gate** | Review screen showed 5 structural risks; confirming created the Confluence readiness brief (`Premortem readiness brief: SCRUM-2 — Checkout migration`, content verified) and Jira risk issues SCRUM-3…SCRUM-7; tracked 5 predictions |
@@ -106,9 +106,9 @@ Verified locally in this workspace (December 2026):
 | Backend + frontend bundles (esbuild, Forge packages external) | all 3 entry points bundle cleanly; Forge deploy bundling succeeded for backend and UI Kit resources |
 | Vendor sync (`npm run build`) | compiled core + data copied into `app/src/vendor` |
 
-**Live defects found and fixed during verification (all deployed through 2.7.0):** missing `assertIssueKey` local binding in `jira.js`; Confluence-spaces loading effect cancelling its own request in the issue panel; wrong backtest metadata field in the project page (`evaluated closed epics`); misleading pending wording for the post-release window.
+**Live defects found and fixed during verification (all deployed through 2.8.0):** missing `assertIssueKey` local binding in `jira.js`; Confluence-spaces loading effect cancelling its own request in the issue panel; wrong backtest metadata field in the project page (`evaluated closed epics`); misleading pending wording for the post-release window.
 
-**Not yet verified live:** Rovo agent conversation, external MCP call, Teamwork Graph read, Forge LLM call path (toggle-on), scheduled trigger timing beyond observed runs, and production/installation-link install on a clean account. Production is deployed (v2.0.0), the installation link is created (see [docs/devpost-form.md](docs/devpost-form.md)), and a second app registration for Marketplace listing is deployed; the clean-account install test, Marketplace listing submission, video and Devpost submission are still pending.
+**Not yet verified live:** Rovo agent conversation, external MCP call, Teamwork Graph read, Forge LLM call path (toggle-on), scheduled trigger timing beyond observed runs, and production/installation-link install on a clean account. Production is deployed (v2.1.0), the installation link is created (see [docs/devpost-form.md](docs/devpost-form.md)), and a second app registration for Marketplace listing is deployed; the clean-account install test, Marketplace listing submission, video and Devpost submission are still pending.
 
 ---
 

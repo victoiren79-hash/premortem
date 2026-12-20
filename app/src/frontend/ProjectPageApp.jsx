@@ -326,7 +326,10 @@ export default function ProjectPageApp() {
   return (
     <Stack space="space.200">
       <Stack space="space.050">
-        <Heading as="h2" size="medium">Premortem track record</Heading>
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Heading as="h2" size="medium">Premortem track record</Heading>
+          <Lozenge appearance="information">Evidence, not guesses</Lozenge>
+        </Inline>
         <Text>
           Whether Premortem&apos;s predictions actually came true: live epics from this site and
           time-forward backtests replayed on closed public epics. Every figure below is computed

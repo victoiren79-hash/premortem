@@ -11,10 +11,10 @@ The full product is implemented in this repository: pure-TypeScript evidence eng
 - Developer Space **Premortem** created (`5ac2b621-399d-40f8-9a80-a64dc2cbc6a5`).
 - App registered as `premortem`; `app/manifest.yml` app id is `ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006`.
 - Logged-in `scripts/forge.sh lint`: **0 errors**, 1 warning (`app.rovo` metadata required from 5 Jan 2027; installed manifest schema 13.11.0 rejects it).
-- Deployed **version 2.7.0** to the **development** environment and installed for **Jira** and **Confluence** on `premortem.atlassian.net`.
-- Deployed **version 2.0.0** to the **production** environment on 2026-12-20 and generated the **installation link** in the Developer Console (Sharing with anyone; Jira + Confluence; link in `docs/devpost-form.md`).
+- Deployed **version 2.8.0** to the **development** environment and installed for **Jira** and **Confluence** on `premortem.atlassian.net`.
+- Deployed **version 2.1.0** to the **production** environment on 2026-12-20 and generated the **installation link** in the Developer Console (Sharing with anyone; Jira + Confluence; link in `docs/devpost-form.md`).
 - Pushed the finished tree to public GitHub `main` (commit `163b4cf`, 2026-12-20; includes `docs/privacy.md` and `docs/terms.md`; later commits record the installation link and copy-paste sheet).
-- Registered a **second app** for the Marketplace bonus (`premortem-marketplace`, app id `ari:cloud:ecosystem::app/1cd120b6-6f74-4427-9d44-72d4c1231492`), deployed it to production (v2.0.0, 2026-12-20), and restored `app/manifest.yml` to the judge app id. Listing submission is a browser step (`docs/marketplace-listing-steps.md`); the judge app must never be submitted for listing.
+- Registered a **second app** for the Marketplace bonus (`premortem-marketplace`, app id `ari:cloud:ecosystem::app/1cd120b6-6f74-4427-9d44-72d4c1231492`), deployed it to production (v2.1.0, 2026-12-20), and restored `app/manifest.yml` to the judge app id. Listing submission is a browser step (`docs/marketplace-listing-steps.md`); the judge app must never be submitted for listing.
 - Deployment and runtime logs caught and fixed several issues local tests had missed: `@forge/api` 8.6.1 exports `asApp`/`asUser` (not `api`); Confluence v2 needs `read:space:confluence` and `write:page:confluence`; `timeoutSeconds` is only permitted on consumer/scheduled-trigger functions; `@forge/resolver` 2.0.2's default export was bundled as a namespace object (`new Resolver()` threw at module load in the scheduled trigger), so `resolvers.js` now implements the documented resolver contract directly; Rovo actions/MCP tools read platform identity from the second `(payload, context)` argument as well as nested `payload.context` (with `payload.context.jira.issueKey` fallback); project backfill now fetches the next batch of unseen closed epics instead of re-reading the first five; child lookup tolerates a JQL failure on `parent = KEY` before trying `"Epic Link"`; UI clears stale load errors.
 
 **Live verification completed on 2026-12-20 (development install, `premortem.atlassian.net`, project SCRUM):**
@@ -23,7 +23,8 @@ The full product is implemented in this repository: pure-TypeScript evidence eng
 - **Review screen** listed 5 structural risks. **Confirm & create** created the Confluence brief page **"Premortem readiness brief: SCRUM-2 — Checkout migration"** (content verified, including readiness table, open item, all risks, method/limits) and 5 Jira risk issues **SCRUM-3…SCRUM-7**; session moved to **Tracking** with 5 pending predictions. Nothing was created before Confirm (UI states observed before/after).
 - **Project page / Premortem track record** loaded via the horizontal project navigation tab. **Import public backtest data** stored 145 public epics and 55 predictions (24 hits, 31 misses; 44% vs 28%; 1.57×; 145 evaluated closed epics; per-type table; real citations; labels "Backtest (replayed)"/"Backtest (public data)"). **Backfill closed epics from SCRUM** imported the closed SCRUM-2 epic (`Scanned 1 closed epic in SCRUM: imported 1`; corpus 146 = 145 public + 1 site history; backfilled projects: SCRUM).
 - **Calibration:** after SCRUM-2 was moved to **Done**, the Jira issue-updated trigger logged `epic updated calibration SCRUM-2 {"checked":1,"graded":3,"pending":2,"errors":0}`; the scheduled job also logged runs (`checked 1, graded 0, pending 2, errors 0`) and earlier ran with zero errors. The panel and track record show 3 **Unknown** (excluded from hit rate, never hits) and 2 **Pending** for the 14-day post-release window; live hit rate is `—`, unknown share 100%, live summary 5 predictions / 3 graded.
-- Live bugs found and fixed through v2.7.0: missing `assertIssueKey` local binding in `jira.js` (added regression tests); Confluence-spaces loading effect cancelling itself in the issue panel; wrong backtest metadata field (`evaluated closed epics` showed `—`); misleading pending wording. The final deployed version is **2.7.0** (152 tests).
+- Live bugs found and fixed through v2.8.0: missing `assertIssueKey` local binding in `jira.js` (added regression tests); Confluence-spaces loading effect cancelling itself in the issue panel; wrong backtest metadata field (`evaluated closed epics` showed `—`); misleading pending wording. The final deployed version is **2.8.0** (152 tests).
+- UI/UX polish deployed in 2.8.0 (judge app development + production; Marketplace app production): a four-stage progress strip in the issue panel, a three-step "What happens when you challenge" onboarding summary, header tagline, and a track-record badge.
 
 **Not yet verified live:** Rovo agent conversation, external MCP call, Teamwork Graph read, Forge LLM toggle-on call path, editing/dismissing a risk in the modal (backend saveRiskReview is unit-tested), and installing via the judge link on a clean account/site. Production deploy, judge installation link and git push are done; Marketplace listing, video and Devpost submission have not been done.
 
@@ -65,8 +66,8 @@ The full product is implemented in this repository: pure-TypeScript evidence eng
 - [x] `npm run build` — core compiled, vendor + data synced.
 - [x] Offline manifest schema validation — `success: true`, 0 errors.
 - [x] Logged-in `scripts/forge.sh lint` — **0 errors**, 1 warning (`app.rovo`, future date).
-- [x] `scripts/forge.sh deploy -e development` — version **2.7.0** deployed.
-- [x] `scripts/forge.sh deploy -e production` — version **2.0.0** deployed (2026-12-20).
+- [x] `scripts/forge.sh deploy -e development` — version **2.8.0** deployed.
+- [x] `scripts/forge.sh deploy -e production` — version **2.1.0** deployed (2026-12-20).
 - [x] Developer Console Distribution → Sharing with anyone, Jira + Confluence — installation link created (2026-12-20).
 - [x] Git commit `163b4cf` pushed to `origin/main` (2026-12-20).
 - [x] `scripts/forge.sh install` — Jira and Confluence installed on `premortem.atlassian.net` (development).
@@ -83,7 +84,7 @@ The full product is implemented in this repository: pure-TypeScript evidence eng
 
 1. **Optional paths not yet live-tested:** Rovo agent conversation, external MCP call, Teamwork Graph context read, Forge LLM toggle-on call path, and edit/dismiss modal interactions. Core issue-panel, confirm-gate, track-record, backfill, event-trigger, scheduled-trigger and calibration flows are live-verified.
 2. **`app.rovo` metadata** (tag, description, keywords) is required from 2027-01-05 per Atlassian docs, but the installed manifest schema rejects it; add it when the CLI supports it before that date.
-3. **Installation link vs Marketplace listing:** production is deployed (v2.0.0) and the judge installation link is live. Once an app is submitted for Marketplace listing it can no longer be shared via an installation link. Plan: keep the current unlisted app id for judges + register a second app id for Marketplace listing, same source. Requires browser access to the Developer Console and Marketplace vendor portal.
+3. **Installation link vs Marketplace listing:** production is deployed (v2.1.0) and the judge installation link is live. Once an app is submitted for Marketplace listing it can no longer be shared via an installation link. Plan: keep the current unlisted app id for judges + register a second app id for Marketplace listing, same source. Requires browser access to the Developer Console and Marketplace vendor portal.
 4. **Submission-only items requiring the user's accounts/approval:** clean-account install test, public YouTube video, Marketplace listing/review ticket (optional second app), Devpost submission.
 
 ## Next concrete tasks (in order)

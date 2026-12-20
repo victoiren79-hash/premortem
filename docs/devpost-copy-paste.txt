@@ -59,6 +59,10 @@ Calibration and track record. Predictions are stored when the challenge starts. 
 
 Rovo agent and MCP. get_risk_patterns(component, limit?) and premortem_review(epic) are shared by the Rovo agent ("Premortem Interrogator") and the rovo:mcp server. Both are read-only. An external coding agent can pull the organization's failure patterns and an epic's readiness review before planning.
 
+Design and user experience
+
+Premortem is built with Forge UI Kit 2 and Atlassian Design System components. The Jira issue panel is one guided workspace with four visible stages (Evidence → Interview → Review → Track record) and five states: onboarding, interview, risk review, tracking, and graded. The onboarding explains the flow in three numbered steps before the primary action. During the interview, a progress bar and per-dimension state lozenges show exactly what is accepted and what stays flagged; every risk card carries a basis badge (Precedent with rate, or Structural), a confidence tier, evidence citations, and approve/edit/dismiss controls. The Confirm & create button stays disabled until a Confluence space is chosen, and the panel states that nothing is written before that click. Loading, empty, error and success states are explicit. The Jira project page turns the track record into summary cards, per-type tables with hit rate / base rate / lift / tiers, source filters (Live, Backtest replayed, Backtest public data), prediction cards with real citations, and explicit provenance and limits. Colour is never the only signal; every status has text and an icon or label. The Rovo agent and MCP tools reuse the same read-only evidence model.
+
 How we built it
 
 - Pure TypeScript core (packages/core) with zero Forge imports: canonical epic schema, deterministic signals, weighted-Jaccard similarity and shortlist, structural checks, evidence pack (challengeAt is the single code path used by live challenges, MCP previews and the backtest), confidence tiers, Judge, question guard, calibration, backtest, risk patterns and Confluence brief XHTML. Compiled and vendored into the Forge app.
