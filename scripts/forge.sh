@@ -68,7 +68,7 @@ fi
 export FORGE_DISABLE_ANALYTICS="${FORGE_DISABLE_ANALYTICS:-1}"
 export FORGE_NON_INTERACTIVE="${FORGE_NON_INTERACTIVE:-auto}"
 
-# Login saved by FORGE-LOGIN.cmd (Windows) lives outside the repo in the user profile.
+# Optional local login (FORGE_EMAIL / FORGE_API_TOKEN) can live outside the repo in the user profile.
 ENV_FILE="${PREMORTEN_FORGE_ENV_FILE:-$HOME/.premorten-forge-env}"
 if [ -f "$ENV_FILE" ] && { [ -z "${FORGE_EMAIL:-}" ] || [ -z "${FORGE_API_TOKEN:-}" ]; }; then
   while IFS='=' read -r key value || [ -n "$key" ]; do

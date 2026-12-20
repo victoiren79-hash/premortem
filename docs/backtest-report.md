@@ -65,7 +65,7 @@ These are real base rates in the corpus, not claims about all software projects.
 - **Base rate:** outcome rate for the same risk type over all precedent-mode test epics (the population for which a prediction could be made), so precision and base rate are compared on the same footing. Early epics with fewer than 5 comparable closed precedents run in structural mode and emit no precedent prediction.
 - **Size baseline:** flag every risk type for precedent-mode epics whose child count exceeds the median child count of precedent-mode epics.
 - **Protocol:** rolling time-forward replay (the plan permits a rolling window). Every usable closed epic is replayed at its own planning cutoff. A 30% recency holdout is reported above as a sensitivity check.
-- **Outcome signals:** see `premorten.md` calibration table and `config/thresholds.json`; all thresholds are returned by the MCP tool and shown in the brief.
+- **Outcome signals:** see `config/thresholds.json`; all thresholds are returned by the MCP tool and shown in the brief.
 
 ## Honest limits
 

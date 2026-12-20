@@ -162,7 +162,7 @@ md.push(
 );
 md.push("- **Size baseline:** flag every risk type for precedent-mode epics whose child count exceeds the median child count of precedent-mode epics.");
 md.push("- **Protocol:** rolling time-forward replay (the plan permits a rolling window). Every usable closed epic is replayed at its own planning cutoff. A 30% recency holdout is reported above as a sensitivity check.");
-md.push("- **Outcome signals:** see `premorten.md` calibration table and `config/thresholds.json`; all thresholds are returned by the MCP tool and shown in the brief.");
+md.push("- **Outcome signals:** see `config/thresholds.json`; all thresholds are returned by the MCP tool and shown in the brief.");
 md.push("");
 md.push("## Honest limits");
 md.push("");
