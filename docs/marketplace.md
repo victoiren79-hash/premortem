@@ -8,7 +8,7 @@ Status: **draft only.** No Marketplace review ticket has been opened and the app
 - **Tagline (≤ 80 chars):** Cross-examine Jira epics against your team's own history, then grade the predictions.
 - **Category:** Apps for Software Teams (primary); also relevant to Project & Work Management and DevOps.
 - **App key / id:** `ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006` (registered in the **Premortem** Developer Space; deployed to development as version 2.11.0 and live-verified end to end on `premorten.atlassian.net`, installed for Jira + Confluence).
-- **Support:** repository issues at https://github.com/victoiren79-hash/premorten/issues
+- **Support:** repository issues at https://github.com/victoiren79-hash/premortem/issues
 - **Docs / privacy:** link to this repository's `README.md`, `docs/limits.md` and `docs/spikes.md` (publish or attach as needed).
 
 ### Description (long)

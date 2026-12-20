@@ -28,10 +28,10 @@ Marketplace app is the one submitted for listing.
    - Name: **Premortem**
    - Tagline: **Cross-examine Jira epics against your team's own history, then grade the predictions.**
    - Category: **Apps for Software Teams** (Marketplace category: Software Development / Project Management)
-   - Support: `https://github.com/victoiren79-hash/premorten/issues`
-   - Privacy policy: `https://github.com/victoiren79-hash/premorten/blob/main/docs/privacy.md`
-   - Terms: `https://github.com/victoiren79-hash/premorten/blob/main/docs/terms.md`
-   - Docs: `https://github.com/victoiren79-hash/premorten`
+   - Support: `https://github.com/victoiren79-hash/premortem/issues`
+   - Privacy policy: `https://github.com/victoiren79-hash/premortem/blob/main/docs/privacy.md`
+   - Terms: `https://github.com/victoiren79-hash/premortem/blob/main/docs/terms.md`
+   - Docs: `https://github.com/victoiren79-hash/premortem`
    - Pricing: free (or free trial; no license field is declared in the manifest)
    - Description: **Description (long)** in `docs/marketplace.md`
 4. Complete required partner/vendor details honestly as the individual developer (name and address

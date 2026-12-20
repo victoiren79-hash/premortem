@@ -23,7 +23,7 @@ No payment information, passwords, authentication tokens, private messages or Co
 
 ## Retention and deletion
 
-Data lives in Forge storage for the life of the installation. Uninstalling the app removes its Forge storage, subject to Atlassian's platform backup and retention practices. To request deletion or ask a question, open an issue at https://github.com/victoiren79-hash/premorten/issues.
+Data lives in Forge storage for the life of the installation. Uninstalling the app removes its Forge storage, subject to Atlassian's platform backup and retention practices. To request deletion or ask a question, open an issue at https://github.com/victoiren79-hash/premortem/issues.
 
 ## Optional Forge LLM
 
@@ -31,4 +31,4 @@ If an installer turns on the optional "Use Forge LLM" toggle, question generatio
 
 ## Contact
 
-https://github.com/victoiren79-hash/premorten/issues
+https://github.com/victoiren79-hash/premortem/issues

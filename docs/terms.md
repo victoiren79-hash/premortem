@@ -6,4 +6,4 @@ Premortem is provided as-is for planning and readiness review. It surfaces patte
 
 The app creates Confluence pages and Jira issues only after a user clicks Confirm & create. Users are responsible for reviewing proposed risks, permissions and content before confirming. The app is provided without warranties of any kind; to the maximum extent permitted by law, the developer is not liable for indirect or consequential damages arising from its use.
 
-Source code is available under the repository's license at https://github.com/victoiren79-hash/premorten. Questions: https://github.com/victoiren79-hash/premorten/issues.
+Source code is available under the repository's license at https://github.com/victoiren79-hash/premortem. Questions: https://github.com/victoiren79-hash/premortem/issues.

@@ -28,8 +28,8 @@ import {
   saveSession,
 } from "./storage.js";
 
-const DOCS_URL = "https://github.com/victoiren79-hash/premorten/blob/main/docs/backtest-report.md";
-const README_URL = "https://github.com/victoiren79-hash/premorten";
+const DOCS_URL = "https://github.com/victoiren79-hash/premortem/blob/main/docs/backtest-report.md";
+const README_URL = "https://github.com/victoiren79-hash/premortem";
 
 export async function listSpaces(ctx) {
   const spaces = await ctx.confluence.listSpaces();
