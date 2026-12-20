@@ -1,0 +1,66 @@
+export const DAY_MS = 86_400_000;
+export function parseTime(iso) {
+    if (!iso)
+        return null;
+    const t = Date.parse(iso);
+    return Number.isFinite(t) ? t : null;
+}
+export function toIso(ms) {
+    return new Date(ms).toISOString();
+}
+export function addDaysIso(iso, days) {
+    const t = parseTime(iso);
+    if (t === null)
+        throw new Error(`Invalid ISO date: ${iso}`);
+    return toIso(t + days * DAY_MS);
+}
+/** Whole days from `from` to `to`, rounded up, never negative. */
+export function slipDays(fromIso, toIsoValue) {
+    const from = parseTime(fromIso);
+    const to = parseTime(toIsoValue);
+    if (from === null || to === null)
+        return 0;
+    return Math.max(0, Math.ceil((to - from) / DAY_MS));
+}
+/** UTC midnight of the calendar date containing `t`. */
+export function utcDayStart(t) {
+    return Math.floor(t / DAY_MS) * DAY_MS;
+}
+/** ISO date (YYYY-MM-DD) in UTC. */
+export function dateOnly(iso) {
+    const t = parseTime(iso);
+    if (t === null)
+        return iso;
+    return new Date(t).toISOString().slice(0, 10);
+}
+export function formatDate(iso) {
+    if (!iso)
+        return "—";
+    const t = parseTime(iso);
+    if (t === null)
+        return iso;
+    return new Date(t).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+    });
+}
+export function formatDateTime(iso) {
+    if (!iso)
+        return "—";
+    const t = parseTime(iso);
+    if (t === null)
+        return iso;
+    return `${new Date(t).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+    })} ${new Date(t).toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+        timeZone: "UTC",
+    })} UTC`;
+}

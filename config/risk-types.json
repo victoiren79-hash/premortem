@@ -1,0 +1,37 @@
+[
+  {
+    "id": "dependencies",
+    "label": "Dependencies",
+    "description": "Cross-team or cross-component dependencies that can block delivery.",
+    "outcomeRule": "Hit when the epic slipped and a linked issue in another component was blocked or late.",
+    "structuralChecks": ["no_baseline", "no_cross_component_links"]
+  },
+  {
+    "id": "scope",
+    "label": "Scope",
+    "description": "Work added or changed after kickoff beyond the agreed plan.",
+    "outcomeRule": "Hit when children added after kickoff exceed the configured share of all children.",
+    "structuralChecks": ["no_children"]
+  },
+  {
+    "id": "ownership",
+    "label": "Ownership",
+    "description": "Clear, stable accountability for the epic and every child issue.",
+    "outcomeRule": "Hit when the share of children that sat unassigned too long or were reassigned repeatedly exceeds the threshold.",
+    "structuralChecks": ["no_owner", "unassigned_children"]
+  },
+  {
+    "id": "rollback",
+    "label": "Rollback",
+    "description": "A tested way to undo or contain a failed release.",
+    "outcomeRule": "Hit when a bug or incident was linked within the post-release window.",
+    "structuralChecks": ["no_rollback_plan"]
+  },
+  {
+    "id": "testing",
+    "label": "Testing",
+    "description": "Concrete test coverage that gates release.",
+    "outcomeRule": "Hit when children were reopened or post-release bugs exceeded the threshold.",
+    "structuralChecks": ["no_test_signal"]
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "post_release_bug_window_days": 14,
+  "post_release_bug_threshold": 1,
+  "kickoff_grace_days": 14,
+  "post_kickoff_children_pct_threshold": 0.35,
+  "reopened_count_threshold": 1,
+  "unassigned_days_threshold": 7,
+  "reassignment_count_threshold": 3,
+  "churn_share_threshold": 0.3,
+  "slip_days_min": 1,
+  "flag_threshold": 0.4,
+  "min_evaluable": 4,
+  "min_precedent": 5,
+  "max_shortlist": 8,
+  "min_similarity": 0.15,
+  "citations_limit": 5,
+  "tier_min_evaluable": 8,
+  "tier_reliable_lift": 1.25,
+  "tier_reliable_min_rate": 0.4,
+  "backtest_test_fraction": 0.3
+}

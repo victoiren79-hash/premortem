@@ -1,0 +1,126 @@
+modules:
+  jira:issuePanel:
+    - key: premortem-issue-panel
+      resource: premortem-ui-panel
+      resolver:
+        function: resolver
+      render: native
+      title: Premortem
+      icon: resource:premortem-assets;icon.svg
+  jira:projectPage:
+    - key: premortem-project-page
+      resource: premortem-ui-project
+      resolver:
+        function: resolver
+      render: native
+      title: Premortem track record
+      icon: resource:premortem-assets;icon.svg
+  rovo:agent:
+    - key: premortem-interrogator
+      name: Premortem Interrogator
+      description: Cross-examines a Jira epic against your team's own history and asks
+        for a specific owner, date, or mechanism for each risk.
+      icon: resource:premortem-assets;icon.svg
+      prompt: resource:premortem-prompts;interrogator.txt
+      conversationStarters:
+        - Challenge epic PROJ-123
+        - What risks has the payments component hit before?
+        - Review the readiness of this epic
+      actions:
+        - get_risk_patterns
+        - premortem_review
+  rovo:mcp:
+    - key: premortem-mcp
+      name: Premortem
+      tools:
+        - get_risk_patterns
+        - premortem_review
+  action:
+    - key: get_risk_patterns
+      name: Get risk patterns
+      function: getRiskPatternsAction
+      actionVerb: GET
+      description: >
+        Failure patterns for a Jira component from closed epics: rates, base
+        rates, tiers and real issue citations across dependencies, scope,
+        ownership, rollback and testing. Read-only. Returns
+        insufficient_precedent below the minimum sample.
+      inputs:
+        component:
+          title: Component
+          type: string
+          required: true
+          description: Jira component name to look up in the organization's closed epic
+            history.
+        limit:
+          title: Citation limit
+          type: integer
+          required: false
+          description: Maximum number of issue citations per risk type (1-10, default 3).
+    - key: premortem_review
+      name: Premortem review
+      function: premortemReviewAction
+      actionVerb: GET
+      description: >
+        Review an epic's readiness using Premortem's evidence engine and stored
+        challenge answers. Returns evidence mode, per-dimension readiness, top
+        risks with citations, open items and the Confluence brief link when one
+        exists. Read-only.
+      inputs:
+        epic:
+          title: Epic key
+          type: string
+          required: true
+          description: Jira issue key of the epic to review, for example PROJ-123.
+  function:
+    - key: resolver
+      handler: index.resolverHandler
+    - key: getRiskPatternsAction
+      handler: index.getRiskPatternsAction
+    - key: premortemReviewAction
+      handler: index.premortemReviewAction
+    - key: scheduledCalibration
+      handler: index.scheduledCalibration
+      timeoutSeconds: 120
+    - key: epicUpdated
+      handler: index.epicUpdated
+  scheduledTrigger:
+    - key: premortem-calibration-hourly
+      function: scheduledCalibration
+      interval: hour
+  trigger:
+    - key: premortem-epic-updated
+      function: epicUpdated
+      events:
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: true
+        expression: "event.issue.fields.issuetype.name == 'Epic'"
+  llm:
+    - key: premortem-llm
+      model:
+        - claude
+resources:
+  - key: premortem-ui-panel
+    path: src/frontend/index.jsx
+  - key: premortem-ui-project
+    path: src/frontend/project-page.jsx
+  - key: premortem-assets
+    path: resources
+  - key: premortem-prompts
+    path: prompts
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:space:confluence
+    - write:page:confluence
+    - read:graph:issue:jira
+    - storage:app
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 512
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006

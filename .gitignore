@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.tmp/
+.cache/
+coverage/
+app/node_modules/
+app/.forge/
+*.log
+.DS_Store
+
+.tools/
+
+app/.forge_app_inspect_stats.json

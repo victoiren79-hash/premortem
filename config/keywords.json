@@ -1,0 +1,39 @@
+{
+  "rollback_terms": [
+    "rollback",
+    "roll-back",
+    "roll back",
+    "revert",
+    "backout",
+    "back-out",
+    "fallback",
+    "kill switch",
+    "feature flag",
+    "runbook"
+  ],
+  "test_terms": ["test", "qa", "verification", "e2e", "unit test", "integration test"],
+  "mechanism_terms": [
+    "runbook",
+    "playbook",
+    "rollback plan",
+    "rollback script",
+    "revert plan",
+    "feature flag",
+    "flag",
+    "kill switch",
+    "canary",
+    "test suite",
+    "integration test",
+    "e2e test",
+    "load test",
+    "checklist",
+    "dashboard",
+    "alert",
+    "pipeline",
+    "confluence page",
+    "design doc",
+    "rollback runbook",
+    "script"
+  ],
+  "bug_issue_types": ["Bug", "Incident", "Defect", "Regression"]
+}

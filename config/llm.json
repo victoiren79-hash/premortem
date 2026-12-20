@@ -1,0 +1,5 @@
+{
+  "model": "claude-haiku-4-5-20251001",
+  "question_model": "claude-haiku-4-5-20251001",
+  "judge_model": "claude-haiku-4-5-20251001"
+}

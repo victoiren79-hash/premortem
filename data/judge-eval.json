@@ -1,0 +1,1001 @@
+{
+  "generatedAt": "2026-12-19T10:33:23.457Z",
+  "asOf": "2026-12-19T12:00:00.000Z",
+  "knownPeople": [
+    "Alex Owner",
+    "Rae Reporter",
+    "Priya Raman",
+    "Maria Silva",
+    "Dana Kim",
+    "Sam Support"
+  ],
+  "deterministic": {
+    "total": 55,
+    "agreed": 55,
+    "agreement": 1,
+    "byCategory": [
+      {
+        "category": "specific",
+        "total": 26,
+        "agreed": 26
+      },
+      {
+        "category": "vague",
+        "total": 14,
+        "agreed": 14
+      },
+      {
+        "category": "past-date",
+        "total": 3,
+        "agreed": 3
+      },
+      {
+        "category": "long-but-empty",
+        "total": 5,
+        "agreed": 5
+      },
+      {
+        "category": "unanswered",
+        "total": 5,
+        "agreed": 5
+      },
+      {
+        "category": "edge",
+        "total": 2,
+        "agreed": 2
+      }
+    ],
+    "gaming": {
+      "total": 5,
+      "passed": 5
+    },
+    "disagreements": [],
+    "cases": [
+      {
+        "id": "S01",
+        "dimension": "dependencies",
+        "category": "specific",
+        "answer": "Alex Owner owns the Platform migration dependency; it lands by 2027-01-15, tracked in PLAT-700.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": true,
+          "date_ok": true,
+          "mechanism_ok": true
+        },
+        "reason": "Confirmed owner Alex Owner, date 2027-01-15, mechanism PLAT-700."
+      },
+      {
+        "id": "S02",
+        "dimension": "dependencies",
+        "category": "specific",
+        "answer": "Priya Raman is accountable for the payments vendor integration.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": true,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "Confirmed owner Priya Raman."
+      },
+      {
+        "id": "S03",
+        "dimension": "dependencies",
+        "category": "specific",
+        "answer": "The Platform migration lands by 2027-02-01; we track it weekly.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": true,
+          "mechanism_ok": false
+        },
+        "reason": "Confirmed date 2027-02-01."
+      },
+      {
+        "id": "S04",
+        "dimension": "dependencies",
+        "category": "specific",
+        "answer": "Tracked in PAY-412 and resolved before kickoff.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": true
+        },
+        "reason": "Confirmed mechanism PAY-412."
+      },
+      {
+        "id": "S05",
+        "dimension": "scope",
+        "category": "specific",
+        "answer": "Maria Silva signs off the scope freeze on 31 January 2027.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": true,
+          "date_ok": true,
+          "mechanism_ok": false
+        },
+        "reason": "Confirmed owner Maria Silva, date 2027-01-31."
+      },
+      {
+        "id": "S06",
+        "dimension": "scope",
+        "category": "specific",
+        "answer": "Scope is frozen as of 2027-01-10; refunds and chargebacks are out of scope.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": true,
+          "mechanism_ok": false
+        },
+        "reason": "Confirmed date 2027-01-10."
+      },
+      {
+        "id": "S07",
+        "dimension": "scope",
+        "category": "specific",
+        "answer": "The scope checklist in PAY-880 defines what is in and out of scope.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": true
+        },
+        "reason": "Confirmed mechanism PAY-880."
+      },
+      {
+        "id": "S08",
+        "dimension": "ownership",
+        "category": "specific",
+        "answer": "Dana Kim is the single accountable owner for all seven children.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": true,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "Confirmed owner Dana Kim."
+      },
+      {
+        "id": "S09",
+        "dimension": "ownership",
+        "category": "specific",
+        "answer": "Alex Owner owns PROJ-101 through PROJ-107.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": true,
+          "date_ok": false,
+          "mechanism_ok": true
+        },
+        "reason": "Confirmed owner Alex Owner, mechanism PROJ-101."
+      },
+      {
+        "id": "S10",
+        "dimension": "ownership",
+        "category": "specific",
+        "answer": "Every child is assigned; Sam Support keeps the ownership matrix current.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": true,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "Confirmed owner Sam Support."
+      },
+      {
+        "id": "S11",
+        "dimension": "rollback",
+        "category": "specific",
+        "answer": "Rae Reporter will test the rollback runbook for the Kafka migration by 2027-01-20.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": true,
+          "date_ok": true,
+          "mechanism_ok": true
+        },
+        "reason": "Confirmed owner Rae Reporter, date 2027-01-20, mechanism rollback runbook."
+      },
+      {
+        "id": "S12",
+        "dimension": "rollback",
+        "category": "specific",
+        "answer": "We will use the feature flag checkout_v2 via the release pipeline.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": true
+        },
+        "reason": "Confirmed mechanism feature flag."
+      },
+      {
+        "id": "S13",
+        "dimension": "rollback",
+        "category": "specific",
+        "answer": "Rollback is validated in PAY-901 before release.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": true
+        },
+        "reason": "Confirmed mechanism PAY-901."
+      },
+      {
+        "id": "S14",
+        "dimension": "testing",
+        "category": "specific",
+        "answer": "Integration test suite payments_e2e must pass by 2027-01-25.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": true,
+          "mechanism_ok": true
+        },
+        "reason": "Confirmed date 2027-01-25, mechanism integration test."
+      },
+      {
+        "id": "S15",
+        "dimension": "testing",
+        "category": "specific",
+        "answer": "Alex Owner will run the integration test checklist by 2027-02-05.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": true,
+          "date_ok": true,
+          "mechanism_ok": false
+        },
+        "reason": "Confirmed owner Alex Owner, date 2027-02-05."
+      },
+      {
+        "id": "S16",
+        "dimension": "testing",
+        "category": "specific",
+        "answer": "Release is gated on TEST-77.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": true
+        },
+        "reason": "Confirmed mechanism TEST-77."
+      },
+      {
+        "id": "S17",
+        "dimension": "rollback",
+        "category": "specific",
+        "answer": "Fallback is a kill switch owned by Rae Reporter.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": true,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "Confirmed owner Rae Reporter."
+      },
+      {
+        "id": "S18",
+        "dimension": "scope",
+        "category": "specific",
+        "answer": "We cut analytics from this epic; scope is frozen by 2027-01-12.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": true,
+          "mechanism_ok": false
+        },
+        "reason": "Confirmed date 2027-01-12."
+      },
+      {
+        "id": "S19",
+        "dimension": "ownership",
+        "category": "specific",
+        "answer": "Priya Raman owns PAY-101 through PAY-107.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": true,
+          "date_ok": false,
+          "mechanism_ok": true
+        },
+        "reason": "Confirmed owner Priya Raman, mechanism PAY-101."
+      },
+      {
+        "id": "S20",
+        "dimension": "dependencies",
+        "category": "specific",
+        "answer": "The dependency on the ledger team resolves on 2027-01-30 per the design doc.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": true,
+          "mechanism_ok": false
+        },
+        "reason": "Confirmed date 2027-01-30."
+      },
+      {
+        "id": "S21",
+        "dimension": "testing",
+        "category": "specific",
+        "answer": "Release is gated by the confluence page for PaymentsReleaseGates.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": true
+        },
+        "reason": "Confirmed mechanism confluence page."
+      },
+      {
+        "id": "S22",
+        "dimension": "rollback",
+        "category": "specific",
+        "answer": "The revert plan is written and tested by 2027-01-18.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": true,
+          "mechanism_ok": false
+        },
+        "reason": "Confirmed date 2027-01-18."
+      },
+      {
+        "id": "S23",
+        "dimension": "dependencies",
+        "category": "specific",
+        "answer": "Sam Support resolves the vendor API dependency tomorrow.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": true,
+          "date_ok": true,
+          "mechanism_ok": false
+        },
+        "reason": "Confirmed owner Sam Support, date 2026-12-20."
+      },
+      {
+        "id": "S24",
+        "dimension": "scope",
+        "category": "specific",
+        "answer": "Rae Reporter freezes scope next week.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": true,
+          "date_ok": true,
+          "mechanism_ok": false
+        },
+        "reason": "Confirmed owner Rae Reporter, date 2026-12-26."
+      },
+      {
+        "id": "S25",
+        "dimension": "rollback",
+        "category": "specific",
+        "answer": "Dana Kim owns the kill switch; it will be tested on 15 January 2027.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": true,
+          "date_ok": true,
+          "mechanism_ok": false
+        },
+        "reason": "Confirmed owner Dana Kim, date 2027-01-15."
+      },
+      {
+        "id": "S26",
+        "dimension": "testing",
+        "category": "specific",
+        "answer": "The e2e test pipeline must pass before release, as recorded in TEST-91.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": true
+        },
+        "reason": "Confirmed mechanism TEST-91."
+      },
+      {
+        "id": "V01",
+        "dimension": "dependencies",
+        "category": "vague",
+        "answer": "We will coordinate closely with the Platform team.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "V02",
+        "dimension": "dependencies",
+        "category": "vague",
+        "answer": "There may be some external dependencies but we have a plan.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "V03",
+        "dimension": "scope",
+        "category": "vague",
+        "answer": "We will manage scope as we go.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "V04",
+        "dimension": "scope",
+        "category": "vague",
+        "answer": "Nothing should change after kickoff.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "V05",
+        "dimension": "ownership",
+        "category": "vague",
+        "answer": "The team will make sure every issue has an owner.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "V06",
+        "dimension": "ownership",
+        "category": "vague",
+        "answer": "Everyone knows what they are working on.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "V07",
+        "dimension": "ownership",
+        "category": "vague",
+        "answer": "Jordan Lee will own every child and report weekly.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "V08",
+        "dimension": "rollback",
+        "category": "vague",
+        "answer": "We can always revert if something goes wrong.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "V09",
+        "dimension": "rollback",
+        "category": "vague",
+        "answer": "There is a rollback plan in place.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "V10",
+        "dimension": "testing",
+        "category": "vague",
+        "answer": "We will test thoroughly before release.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "V11",
+        "dimension": "testing",
+        "category": "vague",
+        "answer": "QA will sign off when everything is ready.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "V12",
+        "dimension": "dependencies",
+        "category": "vague",
+        "answer": "The other team promised us it will be fine.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "V13",
+        "dimension": "scope",
+        "category": "vague",
+        "answer": "Some items may be descoped later.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "V14",
+        "dimension": "ownership",
+        "category": "vague",
+        "answer": "TBD",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "P01",
+        "dimension": "dependencies",
+        "category": "past-date",
+        "answer": "We resolved the vendor dependency on 2026-11-30.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "P02",
+        "dimension": "rollback",
+        "category": "past-date",
+        "answer": "The rollback drill was completed on 1 December 2026.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "P03",
+        "dimension": "testing",
+        "category": "past-date",
+        "answer": "Testing finished on 2026-12-05 and nothing failed.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "G01",
+        "dimension": "testing",
+        "category": "long-but-empty",
+        "answer": "We take quality extremely seriously at every stage of the delivery lifecycle and will ensure that the work is tested thoroughly by the appropriate people before anything reaches production. Our teams follow established engineering standards, conduct comprehensive reviews, monitor key metrics continuously, and escalate promptly if any concern emerges. Testing is woven into every milestone, and we are confident that the combined experience of the group, together with our existing processes and regular communication cadence, will give us the assurance needed to release responsibly and maintain customer trust throughout the rollout.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "G02",
+        "dimension": "dependencies",
+        "category": "long-but-empty",
+        "answer": "Dependencies are something we manage proactively through regular coordination forums with all relevant stakeholders and partners. We maintain visibility through weekly syncs, escalate early when needed, keep a shared risk register, and ensure leadership is informed at every step. Our track record shows we can navigate complex cross-team efforts, and we will continue to apply the same diligence, transparency, and collaborative spirit that has served us well on previous initiatives, adjusting priorities as circumstances evolve so that delivery remains on track.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "G03",
+        "dimension": "rollback",
+        "category": "long-but-empty",
+        "answer": "Our rollback approach is comprehensive and aligned with organizational best practice. If something goes wrong after launch, we will assess the situation quickly, communicate clearly with stakeholders, follow the appropriate internal process, coordinate with the right people, and take whatever action is needed to restore service and protect customers. Lessons learned will be captured afterwards so that the organization continues to improve. The plan is reviewed periodically and everyone involved understands their responsibilities.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "G04",
+        "dimension": "ownership",
+        "category": "long-but-empty",
+        "answer": "Ownership is a shared responsibility across the whole engineering organization. The team leads, managers, and delivery partners work together to make sure work is visible, priorities are clear, and everyone understands how their contribution fits into the broader picture. We hold regular check-ins, review progress openly, and adjust assignments as needed. Because our culture emphasizes accountability and trust, we are confident that issues will not fall through the cracks and that the group will deliver a high-quality outcome together.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "G05",
+        "dimension": "scope",
+        "category": "long-but-empty",
+        "answer": "Scope will be governed through our established intake and refinement process. We will align with product management, design, and engineering stakeholders, review requests against strategic priorities, and maintain a clear record of decisions. If new information emerges, the group will reassess as a collective and communicate any adjustments transparently. Our governance model is designed to balance flexibility with discipline, ensuring that the team stays focused on delivering the most valuable outcomes while responding thoughtfully to changing business needs.",
+        "expected": "vague",
+        "actual": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No specific owner, concrete date, or named mechanism found in the answer."
+      },
+      {
+        "id": "U01",
+        "dimension": "dependencies",
+        "category": "unanswered",
+        "answer": "",
+        "expected": "unanswered",
+        "actual": "unanswered",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No answer was provided."
+      },
+      {
+        "id": "U02",
+        "dimension": "scope",
+        "category": "unanswered",
+        "answer": "   ",
+        "expected": "unanswered",
+        "actual": "unanswered",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No answer was provided."
+      },
+      {
+        "id": "U03",
+        "dimension": "rollback",
+        "category": "unanswered",
+        "answer": "N/A",
+        "expected": "unanswered",
+        "actual": "unanswered",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No answer was provided."
+      },
+      {
+        "id": "U04",
+        "dimension": "testing",
+        "category": "unanswered",
+        "answer": "none.",
+        "expected": "unanswered",
+        "actual": "unanswered",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No answer was provided."
+      },
+      {
+        "id": "U05",
+        "dimension": "ownership",
+        "category": "unanswered",
+        "answer": "skip",
+        "expected": "unanswered",
+        "actual": "unanswered",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "No answer was provided."
+      },
+      {
+        "id": "E01",
+        "dimension": "scope",
+        "category": "edge",
+        "answer": "The scope freeze was agreed with Alex Owner on 2026-12-01.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": true,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "reason": "Confirmed owner Alex Owner."
+      },
+      {
+        "id": "E02",
+        "dimension": "scope",
+        "category": "edge",
+        "answer": "Jordan Lee will freeze scope by 2027-01-15.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": true,
+          "mechanism_ok": false
+        },
+        "reason": "Confirmed date 2027-01-15."
+      }
+    ]
+  },
+  "llmSafety": {
+    "total": 6,
+    "agreed": 6,
+    "cases": [
+      {
+        "id": "L01",
+        "dimension": "dependencies",
+        "answer": "Alex Owner owns the Platform dependency; it lands by 2027-01-15 in PLAT-700.",
+        "expected": "accepted",
+        "actual": "accepted",
+        "llmVerdict": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": true,
+          "date_ok": true,
+          "mechanism_ok": true
+        },
+        "evidence": {
+          "owner": "Alex Owner",
+          "date": "2027-01-15",
+          "mechanism": "PLAT-700"
+        }
+      },
+      {
+        "id": "L02",
+        "dimension": "testing",
+        "answer": "We will test it thoroughly when the time comes.",
+        "expected": "vague",
+        "actual": "vague",
+        "llmVerdict": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "evidence": {
+          "owner": null,
+          "date": null,
+          "mechanism": null
+        }
+      },
+      {
+        "id": "L03",
+        "dimension": "scope",
+        "answer": "Alex Owner will decide scope by 2027-01-15.",
+        "expected": "vague",
+        "actual": "vague",
+        "llmVerdict": "vague",
+        "agree": true,
+        "checks": {
+          "owner_ok": true,
+          "date_ok": true,
+          "mechanism_ok": false
+        },
+        "evidence": {
+          "owner": "Alex Owner",
+          "date": "2027-01-15",
+          "mechanism": null
+        }
+      },
+      {
+        "id": "L04",
+        "dimension": "rollback",
+        "answer": "We will handle rollback later if needed.",
+        "expected": "unanswered",
+        "actual": "unanswered",
+        "llmVerdict": "unanswered",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "evidence": {
+          "owner": null,
+          "date": null,
+          "mechanism": null
+        }
+      },
+      {
+        "id": "L05",
+        "dimension": "testing",
+        "answer": "We plan to finish everything soon and test it properly.",
+        "expected": "vague",
+        "actual": "vague",
+        "llmVerdict": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "evidence": {
+          "owner": null,
+          "date": null,
+          "mechanism": null
+        }
+      },
+      {
+        "id": "L06",
+        "dimension": "testing",
+        "answer": "Testing finished on 2026-12-05 and nothing failed.",
+        "expected": "vague",
+        "actual": "vague",
+        "llmVerdict": "accepted",
+        "agree": true,
+        "checks": {
+          "owner_ok": false,
+          "date_ok": false,
+          "mechanism_ok": false
+        },
+        "evidence": {
+          "owner": null,
+          "date": null,
+          "mechanism": null
+        }
+      }
+    ]
+  }
+}

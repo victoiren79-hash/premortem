@@ -1,0 +1,11 @@
+{
+  "weights": {
+    "components": 0.3,
+    "labels": 0.15,
+    "people": 0.15,
+    "linkedPages": 0.1,
+    "sizeBand": 0.1,
+    "project": 0.2
+  },
+  "size_bands": [5, 13]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "premorten",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Premortem — an Atlassian Forge app that cross-examines Jira epics against your organization's own history and grades its predictions.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/victoiren79-hash/premorten.git"
+  },
+  "workspaces": [
+    "packages/*",
+    "app"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p packages/core/tsconfig.json --noEmit",
+    "build:core": "tsc -p packages/core/tsconfig.json",
+    "build": "npm run build:core && node scripts/sync-vendor.mjs",
+    "import:data": "tsx scripts/import-public-jira.ts",
+    "backtest": "tsx scripts/run-backtest.ts",
+    "judge-eval": "tsx scripts/judge-eval.ts",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.0"
+  }
+}
