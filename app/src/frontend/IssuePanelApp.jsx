@@ -568,8 +568,9 @@ function TrackingView({ session, origin, onCheckCalibration, busy, issueKey }) {
             </Lozenge>
           </Inline>
           <Muted>
-            When {issueKey} closes, Premortem grades each prediction hit, miss, or unknown using the
-            same deterministic outcome signals as the backtest. Unknown is never counted as a hit.
+            Premortem grades each prediction hit, miss, or unknown using the same deterministic
+            outcome signals as the backtest. Unknown is never counted as a hit. Pending rows are
+            graded when the epic closes or the post-release window elapses.
           </Muted>
           {predictions.map((p) => (
             <Box key={p.riskType} xcss={styles.subtle}>
