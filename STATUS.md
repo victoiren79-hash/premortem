@@ -11,13 +11,13 @@ The full product is implemented in this repository: pure-TypeScript evidence eng
 - Developer Space **Premortem** created (`5ac2b621-399d-40f8-9a80-a64dc2cbc6a5`).
 - App registered as `premortem`; `app/manifest.yml` app id is `ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006`.
 - Logged-in `scripts/forge.sh lint`: **0 errors**, 1 warning (`app.rovo` metadata required from 5 Jan 2027; installed manifest schema 13.11.0 rejects it).
-- Deployed **version 2.9.0** to the **development** environment and installed for **Jira** and **Confluence** on `premortem.atlassian.net`.
+- Deployed **version 2.9.0** to the **development** environment and installed for **Jira** and **Confluence** on `premorten.atlassian.net`.
 - Deployed **version 2.2.0** to the **production** environment on 2026-12-20 and generated the **installation link** in the Developer Console (Sharing with anyone; Jira + Confluence; link in `docs/devpost-form.md`).
 - Pushed the finished tree to public GitHub `main` (commit `163b4cf`, 2026-12-20; includes `docs/privacy.md` and `docs/terms.md`; later commits record the installation link and copy-paste sheet).
 - Registered a **second app** for the Marketplace bonus (`premortem-marketplace`, app id `ari:cloud:ecosystem::app/1cd120b6-6f74-4427-9d44-72d4c1231492`), deployed it to production (v2.2.0, 2026-12-20), and restored `app/manifest.yml` to the judge app id. Listing submission is a browser step (`docs/marketplace-listing-steps.md`); the judge app must never be submitted for listing.
 - Deployment and runtime logs caught and fixed several issues local tests had missed: `@forge/api` 8.6.1 exports `asApp`/`asUser` (not `api`); Confluence v2 needs `read:space:confluence` and `write:page:confluence`; `timeoutSeconds` is only permitted on consumer/scheduled-trigger functions; `@forge/resolver` 2.0.2's default export was bundled as a namespace object (`new Resolver()` threw at module load in the scheduled trigger), so `resolvers.js` now implements the documented resolver contract directly; Rovo actions/MCP tools read platform identity from the second `(payload, context)` argument as well as nested `payload.context` (with `payload.context.jira.issueKey` fallback); project backfill now fetches the next batch of unseen closed epics instead of re-reading the first five; child lookup tolerates a JQL failure on `parent = KEY` before trying `"Epic Link"`; UI clears stale load errors.
 
-**Live verification completed on 2026-12-20 (development install, `premortem.atlassian.net`, project SCRUM):**
+**Live verification completed on 2026-12-20 (development install, `premorten.atlassian.net`, project SCRUM):**
 - Test epic **SCRUM-2** ("Checkout migration") was created and the **Premortem issue panel** loaded (onboarding: 0 history, structural mode, Forge LLM off, `DEV` badge).
 - **Challenge this epic** worked: 5 structural dimensions, deterministic template question, 0/5 → 5/5 progress. Vague answer rejected; specific date + mechanism answers accepted; **Scope** skipped and stayed flagged (0/1).
 - **Review screen** listed 5 structural risks. **Confirm & create** created the Confluence brief page **"Premortem readiness brief: SCRUM-2 — Checkout migration"** (content verified, including readiness table, open item, all risks, method/limits) and 5 Jira risk issues **SCRUM-3…SCRUM-7**; session moved to **Tracking** with 5 pending predictions. Nothing was created before Confirm (UI states observed before/after).
@@ -30,7 +30,7 @@ The full product is implemented in this repository: pure-TypeScript evidence eng
 
 ## What the account owner needs to provide
 
-1. ~~Atlassian account + Jira Cloud dev site with Confluence enabled~~ — done: `premortem.atlassian.net` (admin on site), Confluence present, Scrum space created.
+1. ~~Atlassian account + Jira Cloud dev site with Confluence enabled~~ — done: `premorten.atlassian.net` (admin on site), Confluence present, Scrum space created.
 2. ~~Forge CLI login on this machine~~ — done (saved in `%USERPROFILE%\.premorten-forge-env`; do not commit or share that file).
 3. ~~A test epic in Jira for live verification~~ — done: SCRUM-2 was created, challenged, confirmed, closed and graded live. (A fresh epic with children could be used later for edit/dismiss modal checks or a richer demo video.)
 4. **Approval** for any remaining external actions: registering a second app id and submitting the Marketplace listing, publishing the video, and submitting the Devpost entry.
@@ -70,7 +70,7 @@ The full product is implemented in this repository: pure-TypeScript evidence eng
 - [x] `scripts/forge.sh deploy -e production` — version **2.2.0** deployed (2026-12-20).
 - [x] Developer Console Distribution → Sharing with anyone, Jira + Confluence — installation link created (2026-12-20).
 - [x] Git commit `163b4cf` pushed to `origin/main` (2026-12-20).
-- [x] `scripts/forge.sh install` — Jira and Confluence installed on `premortem.atlassian.net` (development).
+- [x] `scripts/forge.sh install` — Jira and Confluence installed on `premorten.atlassian.net` (development).
 - [x] Live verification (2026-12-20): onboarding, challenge, deterministic Judge (accept/vague/skip), review, confirm gate + Confluence brief + 5 Jira risk issues, track record import of 145 public epics / 55 predictions, backfill of SCRUM-2, epic-updated trigger calibration and scheduled job calibration (3 unknown, 2 pending, 0 errors), live panel/track-record state verified against Forge logs.
 - [x] Store the login outside the repo; `scripts/forge.sh` loads it automatically. `FORGE-LOGIN.cmd` end-to-end flow verified with fake CLI.
 - [x] Offline Forge CLI 16.2.0 runs through `scripts/forge.sh` using a project-local Node 24 in `.tools/` (gitignored).

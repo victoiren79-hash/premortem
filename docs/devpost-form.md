@@ -2,7 +2,7 @@
 
 Hackathon: **Codegeist 2026: Build with context. Ship with confidence.**
 Submission deadline on the page: **Dec 22, 2026, 10:00 pm GMT+2** (Official Rules: Dec 22, 2026, 12:00 pm Pacific Time).
-Status: draft text ready. The app is registered (`ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006`), deployed to **development** (v2.9.0) and **production** (v2.2.0, 2026-12-20), installed for Jira + Confluence on `premortem.atlassian.net`, and live-verified end to end on 2026-12-20 (issue panel, structural interview, deterministic Judge, review/confirm gate creating the Confluence brief + SCRUM-3…SCRUM-7, track record, public import of 145 epics / 55 predictions / 44% vs 28% / 1.57×, backfill of SCRUM-2, and calibration via both triggers: 3 unknown, 2 pending, 0 errors). The judge installation link is created and live (Sharing with anyone, Jira + Confluence). Remaining **[TODO]** items are the recorded video and the Marketplace account. The finished code is pushed to public GitHub (commit `163b4cf`, 2026-12-20).
+Status: draft text ready. The app is registered (`ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006`), deployed to **development** (v2.9.0) and **production** (v2.2.0, 2026-12-20), installed for Jira + Confluence on `premorten.atlassian.net`, and live-verified end to end on 2026-12-20 (issue panel, structural interview, deterministic Judge, review/confirm gate creating the Confluence brief + SCRUM-3…SCRUM-7, track record, public import of 145 epics / 55 predictions / 44% vs 28% / 1.57×, backfill of SCRUM-2, and calibration via both triggers: 3 unknown, 2 pending, 0 errors). The judge installation link is created and live (Sharing with anyone, Jira + Confluence). Remaining **[TODO]** items are the recorded video and the Marketplace account. The finished code is pushed to public GitHub (commit `163b4cf`, 2026-12-20).
 
 ## Project fields
 
@@ -117,13 +117,13 @@ Premortem consumes the Teamwork Graph API read-only during a challenge and durin
 
 ### Best Marketplace published app
 
-Listing draft, scopes justification, reviewer test script and pre-submission checklist: `docs/marketplace.md`. The judge app (`ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006`) is registered, installed for development on `premortem.atlassian.net`, live-verified end to end, deployed to production (v2.2.0), and shared via an installation link (2026-12-20); it must remain unlisted. The separate Marketplace app (`premortem-marketplace`, `ari:cloud:ecosystem::app/1cd120b6-6f74-4427-9d44-72d4c1231492`) is production deployed (v2.2.0) and ready for listing submission. **[TODO: submit the Marketplace app for listing and paste the listing or review-ticket link here.]**
+Listing draft, scopes justification, reviewer test script and pre-submission checklist: `docs/marketplace.md`. The judge app (`ari:cloud:ecosystem::app/6007fe6b-a636-4cc1-b283-ab87f86ec006`) is registered, installed for development on `premorten.atlassian.net`, live-verified end to end, deployed to production (v2.2.0), and shared via an installation link (2026-12-20); it must remain unlisted. The separate Marketplace app (`premortem-marketplace`, `ari:cloud:ecosystem::app/1cd120b6-6f74-4427-9d44-72d4c1231492`) is production deployed (v2.2.0) and ready for listing submission. **[TODO: submit the Marketplace app for listing and paste the listing or review-ticket link here.]**
 
 ## Rules checklist mapping
 
 | Official requirement | How this project meets it | Status |
 |---|---|---|
-| Built on Forge and integrates ≥1 Atlassian product/capability | Forge manifest with Jira issue panel + project page, Confluence brief, Rovo agent/actions, Rovo MCP, Teamwork Graph, triggers, KVS, optional Forge LLM | Implemented, deployed to development, installed on `premortem.atlassian.net`, and live-verified end to end (panel, challenge, Judge, confirm gate, Confluence brief, Jira issues, track record, import, backfill, event + scheduled calibration) |
+| Built on Forge and integrates ≥1 Atlassian product/capability | Forge manifest with Jira issue panel + project page, Confluence brief, Rovo agent/actions, Rovo MCP, Teamwork Graph, triggers, KVS, optional Forge LLM | Implemented, deployed to development, installed on `premorten.atlassian.net`, and live-verified end to end (panel, challenge, Judge, confirm gate, Confluence brief, Jira issues, track record, import, backfill, event + scheduled calibration) |
 | Category: Apps for Software Teams | Epic readiness + engineering risk patterns for dev teams | Selected |
 | Installable in judge environment via installation link | Production deployed (v2.2.0); Sharing with anyone for Jira + Confluence; link at the top of this document | **Link created 2026-12-20**; fresh-account install test pending |
 | Under-5-minute public YouTube video showing the app working | Script in `docs/submission.md`; record from a tested deployed run; ends on a graded prediction labeled by source | **[TODO]** |
@@ -134,7 +134,7 @@ Listing draft, scopes justification, reviewer test script and pre-submission che
 
 ## Exact steps still needed from the account owner
 
-Done already: Atlassian account + Jira Cloud site with Confluence (`premortem.atlassian.net`), Forge CLI login saved on this machine, Developer Space **Premortem**, app registered, lint passed, development deploy v2.9.0, development install for Jira and Confluence, production deploy v2.2.0 (2026-12-20), and live end-to-end verification on test epic SCRUM-2 (including Confluence brief, Jira risk issues SCRUM-3…SCRUM-7, public backtest import, backfill, and trigger + scheduled calibration).
+Done already: Atlassian account + Jira Cloud site with Confluence (`premorten.atlassian.net`), Forge CLI login saved on this machine, Developer Space **Premortem**, app registered, lint passed, development deploy v2.9.0, development install for Jira and Confluence, production deploy v2.2.0 (2026-12-20), and live end-to-end verification on test epic SCRUM-2 (including Confluence brief, Jira risk issues SCRUM-3…SCRUM-7, public backtest import, backfill, and trigger + scheduled calibration).
 
 Still needed:
 

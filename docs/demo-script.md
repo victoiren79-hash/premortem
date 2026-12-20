@@ -1,6 +1,6 @@
 # Premortem demo video script (under 5 minutes)
 
-Record in Chrome on `premortem.atlassian.net`. Keep the mouse movement slow and narrate what
+Record in Chrome on `premorten.atlassian.net`. Keep the mouse movement slow and narrate what
 you are showing. No music, no logos, no other people's content.
 
 Target length: **2:45–3:30**. Judges do not watch beyond 5:00.
@@ -9,7 +9,7 @@ Target length: **2:45–3:30**. Judges do not watch beyond 5:00.
 
 - Close unrelated tabs and bookmarks bar.
 - Open these three tabs:
-  1. `https://premortem.atlassian.net/browse/SCRUM-2`
+  1. `https://premorten.atlassian.net/browse/SCRUM-2`
   2. The Confluence page **Premortem readiness brief: SCRUM-2 — Checkout migration** (open it from the Premortem panel before recording so the tab is ready).
   3. Project **SCRUM** → **More** → **Premortem track record**.
 - Optional: create one fresh epic for a live-run segment (see the end of this file).
