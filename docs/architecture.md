@@ -78,6 +78,43 @@ flowchart LR
   scores, citations or grades.
 - **No external egress.** The app declares no external egress permissions; storage is Forge KVS.
 
+## UI architecture
+
+Premortem runs inside Jira; there is no standalone web app. The UI is Forge UI Kit 2 rendered
+through two Forge surfaces, with all data coming from the existing resolvers and Forge storage:
+
+| Surface | Forge module | Role |
+|---|---|---|
+| Jira issue panel | `jira:issuePanel` (`render: native`) | Compact status card and entry point: whether the epic is reviewed, readiness status, unresolved risks, workflow progress, and one primary next action. |
+| Challenge & risk-review workspace | `Modal` (`width="fullscreen"`) opened from the issue panel | Focused, wide experience for the five-question interview and risk review. Never a separate backend path: it calls the same challenge resolvers as before. |
+| Confluence readiness brief | Confluence REST v2 page created on confirmation | Structured long-form report: readiness, risks, evidence, open items, connected context, method and limits. |
+| Jira project page | `jira:projectPage` (`render: native`) | Dedicated track-record view with Overview, Predictions and Data & settings tabs. |
+| Rovo agent + MCP tools | `rovo:agent`, `rovo:action`, `rovo:mcp` | Read-only conversational/agent access to the same evidence engine. |
+
+**Issue panel.** The main experience is deliberately *not* placed in an issue description or content
+field. The panel is a progressive-disclosure status card: onboarding (with history readiness and
+the explicit read-only-until-confirm statement), interview progress, review summary with top
+proposed risks, or tracked prediction outcomes with the Confluence brief and Jira risk issues.
+Each state has one clear primary action that opens the focused workspace or checks calibration.
+
+**Challenge workspace.** A fullscreen UI Kit `Modal` contains the focused interview and review
+flow. During the interview the workspace shows the evidence mode, progress, dimension states, the
+current question, historical citations with real Jira links, the answer area, and the Judge verdict
+inline. During review it shows readiness and unresolved concerns, proposed risk cards with
+approve/edit/dismiss controls (edit and dismiss are in-place subviews, not nested modals), and a
+confirm bar that stays disabled until a Confluence space is selected. Closing the workspace never
+loses progress because all state lives in the existing challenge session in Forge KVS.
+
+**Project track record.** The project page separates concerns into three tabs: Overview (live and
+backtest performance, meaningful hit-rate vs base-rate bars, history corpus, per-risk tables),
+Predictions (filters, source labels, citations, outcome evidence), and Data & settings (import,
+backfill, calibration, Forge LLM toggle, provenance and limits). No decorative or invented charts
+are used; every value comes from `getTrackRecord`.
+
+**UI view models.** `app/src/frontend/viewModels.js` contains pure functions that derive panel,
+risk-review and track-record view models from backend responses. They are unit-tested in
+`app/test/ui-view-models.test.js` so counts, Unknown handling and empty states cannot drift.
+
 ## Data provenance labels
 
 | Source kind | UI label | Meaning |

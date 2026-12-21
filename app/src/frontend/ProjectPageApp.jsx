@@ -4,6 +4,7 @@ import {
   Button,
   DynamicTable,
   Heading,
+  Icon,
   Inline,
   Link,
   Lozenge,
@@ -17,9 +18,13 @@ import {
 } from "@forge/react";
 import {
   CitationList,
+  ConfidenceBar,
   ErrorBanner,
   Muted,
+  Notice,
   OutcomeBadge,
+  SectionHeader,
+  Stat,
   TierBadge,
   Working,
   formatDate,
@@ -28,23 +33,43 @@ import {
   invokeSafe,
   styles,
 } from "./ui.jsx";
+import {
+  deriveTrackRecordModel,
+  emptySummary,
+  filterPredictions,
+  riskTypeLabel,
+} from "./viewModels.js";
 
-function MetricStat({ label, value, hint }) {
+const TABS = [
+  { id: "overview", label: "Overview" },
+  { id: "predictions", label: "Predictions" },
+  { id: "data", label: "Data & settings" },
+];
+
+function NavTabs({ active, onChange, predictionCount }) {
   return (
-    <Stack space="space.025">
-      <Muted>{label}</Muted>
-      <Heading as="h3" size="medium">{value}</Heading>
-      {hint ? <Muted>{hint}</Muted> : null}
-    </Stack>
+    <Box xcss={styles.subtle}>
+      <Inline space="space.075" shouldWrap alignBlock="center">
+        {TABS.map((tab) => (
+          <Button
+            key={tab.id}
+            appearance={active === tab.id ? "primary" : "subtle"}
+            onClick={() => onChange(tab.id)}
+          >
+            {tab.id === "predictions" ? `${tab.label} (${predictionCount})` : tab.label}
+          </Button>
+        ))}
+      </Inline>
+    </Box>
   );
 }
 
-function SummaryCard({ title, badge, children }) {
+function PerformanceCard({ title, badge, children }) {
   return (
     <Box xcss={styles.card}>
-      <Stack space="space.100">
+      <Stack space="space.150">
         <Inline spread="space-between" alignBlock="center" shouldWrap>
-          <Text weight="semibold">{title}</Text>
+          <Heading as="h3" size="small">{title}</Heading>
           {badge}
         </Inline>
         {children}
@@ -53,11 +78,11 @@ function SummaryCard({ title, badge, children }) {
   );
 }
 
-function PredictionsTable({ summary, title, emptyText }) {
+function PredictionsTable({ summary, riskTypes, title, emptyText }) {
   const rows = (summary?.perType ?? []).map((m) => ({
     key: m.type,
     cells: [
-      { key: `${m.type}-type`, content: <Text weight="semibold">{m.type}</Text> },
+      { key: `${m.type}-type`, content: <Text weight="semibold">{riskTypeLabel(riskTypes, m.type)}</Text> },
       { key: `${m.type}-predicted`, content: <Text>{m.predicted}</Text> },
       { key: `${m.type}-hits`, content: <Text>{m.hits}</Text> },
       { key: `${m.type}-misses`, content: <Text>{m.misses}</Text> },
@@ -71,7 +96,7 @@ function PredictionsTable({ summary, title, emptyText }) {
   }));
   const head = {
     cells: [
-      { key: "type", content: "Risk type" },
+      { key: "type", content: "Risk area" },
       { key: "predicted", content: "Flagged" },
       { key: "hits", content: "Hits" },
       { key: "misses", content: "Misses" },
@@ -80,7 +105,7 @@ function PredictionsTable({ summary, title, emptyText }) {
       { key: "precision", content: "Hit rate" },
       { key: "base", content: "Base rate" },
       { key: "lift", content: "Lift" },
-      { key: "tier", content: "Tier" },
+      { key: "tier", content: "Confidence" },
     ],
   };
   const emptyView = (
@@ -92,16 +117,11 @@ function PredictionsTable({ summary, title, emptyText }) {
     <Stack space="space.100">
       <Text weight="semibold">{title}</Text>
       <DynamicTable head={head} rows={rows} emptyView={emptyView} isFixedSize rowsPerPage={5} />
-      <Muted>
-        Hit rate is hits ÷ (hits + misses). Unknowns and pending predictions are excluded from the
-        hit rate and are never counted as hits. Base rate is the unconditional rate across the
-        public backtest population.
-      </Muted>
     </Stack>
   );
 }
 
-function PredictionCard({ prediction, origin }) {
+function PredictionCard({ prediction, origin, riskTypes }) {
   const isBacktest = prediction.origin === "backtest";
   const keyUrl = prediction.epicKey
     ? isBacktest
@@ -110,9 +130,10 @@ function PredictionCard({ prediction, origin }) {
         ? `${origin}/browse/${encodeURIComponent(prediction.epicKey)}`
         : null
     : null;
+  const riskLabel = riskTypeLabel(riskTypes, prediction.riskType);
   return (
-    <Box xcss={styles.subtle}>
-      <Stack space="space.075">
+    <Box xcss={styles.card}>
+      <Stack space="space.100">
         <Inline space="space.075" alignBlock="center" shouldWrap>
           <Lozenge appearance={isBacktest ? "default" : "new"}>{prediction.originLabel}</Lozenge>
           <Lozenge appearance="default">{prediction.dataSourceLabel}</Lozenge>
@@ -126,16 +147,14 @@ function PredictionCard({ prediction, origin }) {
           )}
         </Inline>
         <Inline space="space.075" alignBlock="center" shouldWrap>
-          <Text weight="semibold">{prediction.riskType}</Text>
-          <Text size="small">
-            {keyUrl && prediction.epicKey ? (
-              <Link href={keyUrl} openNewTab>
-                {prediction.epicKey}
-              </Link>
+          <Text weight="semibold">{riskLabel}</Text>
+          {prediction.epicKey ? (
+            keyUrl ? (
+              <Link href={keyUrl} openNewTab>{prediction.epicKey}</Link>
             ) : (
-              prediction.epicKey ?? "—"
-            )}
-          </Text>
+              <Text size="small">{prediction.epicKey}</Text>
+            )
+          ) : null}
           {prediction.projectKey && <Muted>· {prediction.projectKey}</Muted>}
           {(prediction.asOf || prediction.createdAt) && (
             <Muted>· as of {formatDate(prediction.asOf ?? prediction.createdAt)}</Muted>
@@ -146,7 +165,7 @@ function PredictionCard({ prediction, origin }) {
           <Muted>{prediction.detail}</Muted>
         )}
         {prediction.citations?.length > 0 && (
-          <Box xcss={styles.card}>
+          <Box xcss={styles.subtle}>
             <Stack space="space.050">
               <Text size="small" weight="semibold">Evidence</Text>
               <CitationList citations={prediction.citations} />
@@ -154,18 +173,29 @@ function PredictionCard({ prediction, origin }) {
           </Box>
         )}
         {prediction.outcome ? (
-          <Text size="small">
+          <Muted>
             {prediction.outcome === "unknown"
               ? "Unknown — not counted as a hit. "
               : prediction.outcome === "hit"
-                ? "Hit — prediction came true. "
-                : "Miss — prediction did not come true. "}
+                ? "Prediction came true. "
+                : "Prediction did not come true. "}
             {prediction.outcomeReason ?? ""}
-          </Text>
+          </Muted>
         ) : (
           <Muted>{prediction.pendingReason ?? "Pending: the epic has not closed yet."}</Muted>
         )}
       </Stack>
+    </Box>
+  );
+}
+
+function LoadingCard() {
+  return (
+    <Box xcss={styles.card}>
+      <Inline space="space.100" alignBlock="center">
+        <Spinner size="small" label="Loading track record" />
+        <Text>Loading track record…</Text>
+      </Inline>
     </Box>
   );
 }
@@ -189,6 +219,7 @@ export default function ProjectPageApp() {
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
   const [data, setData] = useState(null);
+  const [activeTab, setActiveTab] = useState("overview");
   const [originFilter, setOriginFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
   const [limit, setLimit] = useState(30);
@@ -234,7 +265,9 @@ export default function ProjectPageApp() {
       const overall = res.summary?.overall;
       setNotice(
         `Imported ${res.imported} closed public epics and stored ${res.predictions} backtested predictions.` +
-          (overall ? ` Backtest hit rate ${formatPct(overall.precision)} against a ${formatPct(overall.baseRate)} base rate (lift ${formatLift(overall.lift)}).` : ""),
+          (overall
+            ? ` Backtest hit rate ${formatPct(overall.precision)} against a ${formatPct(overall.baseRate)} base rate (lift ${formatLift(overall.lift)}).`
+            : ""),
       );
     }
   };
@@ -277,29 +310,17 @@ export default function ProjectPageApp() {
     if (res) {
       setNotice(
         res.llmEnabled
-          ? "Forge LLM enabled for this installation. New challenge questions and Judge passes will use it when available."
-          : "Forge LLM disabled. Challenges will use deterministic template questions and the deterministic Judge gate, with no Forge LLM usage.",
+          ? "Forge LLM enabled for this installation. New questions and Judge passes will use it when available."
+          : "Forge LLM disabled. Challenges use deterministic templates and the deterministic Judge gate.",
       );
     }
   };
 
-  const allPredictions = data?.predictions ?? [];
-  const filtered = allPredictions.filter((p) => {
-    if (originFilter === "public-data") {
-      if (p.sourceKind !== "public-dataset" && p.dataSourceLabel !== "Backtest (public data)") return false;
-    } else if (originFilter !== "all" && p.origin !== originFilter) {
-      return false;
-    }
-    if (typeFilter !== "all" && p.riskType !== typeFilter) return false;
-    return true;
-  });
+  const filtered = useMemo(
+    () => filterPredictions(data?.predictions ?? [], { originFilter, typeFilter }),
+    [data, originFilter, typeFilter],
+  );
   const visible = filtered.slice(0, limit);
-  const liveSummary = data?.live?.summary;
-  const backtestSummary = data?.backtestPredictions?.summary;
-  const backtest = data?.backtest ?? null;
-  const history = data?.history ?? { total: 0, bySource: {} };
-  const publicCount = history.bySource?.["public-dataset"] ?? 0;
-  const liveHistoryCount = history.bySource?.["jira-live"] ?? 0;
 
   const originOptions = [
     { label: "All predictions", value: "all" },
@@ -308,293 +329,387 @@ export default function ProjectPageApp() {
     { label: "Backtest (public data) only", value: "public-data" },
   ];
   const typeOptions = [
-    { label: "All risk types", value: "all" },
+    { label: "All risk areas", value: "all" },
     ...(data?.riskTypes ?? []).map((r) => ({ label: r.label ?? r.id, value: r.id })),
   ];
 
   if (loading && !data) {
-    return (
-      <Box xcss={styles.card}>
-        <Inline space="space.100" alignBlock="center">
-          <Spinner size="small" label="Loading track record" />
-          <Text>Loading track record…</Text>
-        </Inline>
-      </Box>
-    );
+    return <LoadingCard />;
   }
+
+  const model = deriveTrackRecordModel(data);
+  const liveSummary = model?.liveSummary ?? emptySummary();
+  const backtestSummary = model?.backtestSummary ?? emptySummary();
+  const riskTypes = model?.riskTypes ?? [];
 
   return (
     <Stack space="space.200">
-      <Stack space="space.050">
-        <Inline space="space.100" alignBlock="center" shouldWrap>
-          <Heading as="h2" size="medium">Premortem track record</Heading>
-          <Lozenge appearance="information">Evidence, not guesses</Lozenge>
+      <Inline spread="space-between" alignBlock="center" shouldWrap>
+        <Inline space="space.100" alignBlock="center">
+          <Icon glyph="chart-trend" label="" size="medium" />
+          <Stack space="space.025">
+            <Heading as="h2" size="medium">Track record</Heading>
+            <Muted>
+              {projectKey ? `Project ${projectKey} · ` : ""}Live predictions and time-forward backtest
+            </Muted>
+          </Stack>
         </Inline>
-        <Text>
-          Whether Premortem&apos;s predictions actually came true: live epics from this site and
-          time-forward backtests replayed on closed public epics. Every figure below is computed
-          from stored predictions; hit counts come from deterministic outcome signals.
-        </Text>
-      </Stack>
+        <Button appearance="subtle" onClick={load} isDisabled={Boolean(busy)}>
+          Refresh
+        </Button>
+      </Inline>
 
       <ErrorBanner message={error} />
-      {notice && (
-        <SectionMessage appearance="success" title="Track record updated">
-          <Text>{notice}</Text>
-        </SectionMessage>
-      )}
+      <Notice message={notice} title="Track record updated" />
       {busy && <Working label={busy} />}
 
-      {data && (
+      {model && (
         <Stack space="space.200">
-          <Inline space="space.150" shouldWrap alignBlock="start">
-            <SummaryCard
-              title="Live predictions"
-              badge={<Lozenge appearance="new">Live</Lozenge>}
-            >
-              <Stack space="space.150">
-                <Inline space="space.300" shouldWrap>
-                  <MetricStat label="Predictions" value={liveSummary?.total ?? 0} hint={`${liveSummary?.graded ?? 0} graded`} />
-                  <MetricStat label="Hit rate" value={formatPct(liveSummary?.precision)} hint={`${liveSummary?.hits ?? 0} hits · ${liveSummary?.misses ?? 0} misses`} />
-                  <MetricStat
-                    label="Unknown share"
-                    value={formatPct(liveSummary?.unknownShare)}
-                    hint="excluded from hit rate"
-                  />
-                </Inline>
-                <Muted>
-                  {liveSummary?.pending > 0
-                    ? `${liveSummary.pending} prediction${liveSummary.pending === 1 ? "" : "s"} pending (epic still open or post-release window not elapsed).`
-                    : "No live predictions are pending."}
-                </Muted>
-              </Stack>
-            </SummaryCard>
+          <NavTabs active={activeTab} onChange={setActiveTab} predictionCount={model.predictions.length} />
 
-            <SummaryCard
-              title="Backtest (replayed on public data)"
-              badge={<Lozenge appearance="default">Backtest (public data)</Lozenge>}
-            >
-              {backtestSummary && (backtestSummary.total ?? 0) > 0 ? (
-                <Stack space="space.150">
-                  <Inline space="space.300" shouldWrap>
-                    <MetricStat label="Predictions" value={backtestSummary.total} hint={`${backtestSummary.graded ?? 0} graded`} />
-                    <MetricStat label="Hit rate" value={formatPct(backtestSummary.precision)} hint={`${backtestSummary.hits ?? 0} hits · ${backtestSummary.misses ?? 0} misses`} />
-                    <MetricStat label="Unknown share" value={formatPct(backtestSummary.unknownShare)} hint="excluded from hit rate" />
-                  </Inline>
-                  {backtest?.overall && (
-                    <Muted>
-                      {backtest.meta?.testEpics ?? backtest.meta?.usableClosedEpics ?? backtest.meta?.closedEpics ?? "—"}{" "}
-                      evaluated closed epics
-                      {backtest.meta?.precedentEpics != null
-                        ? ` · ${backtest.meta.precedentEpics} had comparable precedent (${formatPct(
-                            backtest.overall.coverage,
-                          )} coverage)`
-                        : ""}{" "}
-                      · base rate {formatPct(backtest.overall.baseRate)} · lift{" "}
-                      {formatLift(backtest.overall.lift)}
-                    </Muted>
-                  )}
-                  {data.docs?.backtestReportUrl && (
-                    <Link href={data.docs.backtestReportUrl} openNewTab>
-                      Read the backtest report
-                    </Link>
-                  )}
-                </Stack>
-              ) : (
-                <Stack space="space.100">
-                  <Text size="small">
-                    No backtest has been imported yet. Import the bundled public Apache Jira dataset
-                    to replay Premortem&apos;s evidence engine against real closed epics and store
-                    its predictions here.
-                  </Text>
-                  <Muted>Nothing is simulated: predictions are computed time-forward from real changelogs.</Muted>
-                </Stack>
+          {activeTab === "overview" && (
+            <Stack space="space.200">
+              {!model.hasLive && !model.hasBacktest && (
+                <Box xcss={styles.card}>
+                  <Stack space="space.150">
+                    <Stack space="space.050">
+                      <Heading as="h3" size="small">No predictions recorded yet</Heading>
+                      <Text>
+                        Import the bundled public Apache Jira dataset to replay real closed epics, or
+                        open an epic and run Premortem from its issue panel to create live predictions.
+                      </Text>
+                    </Stack>
+                    <Inline space="space.100">
+                      <Button appearance="primary" onClick={importPublic} isDisabled={Boolean(busy)}>
+                        Import public backtest data
+                      </Button>
+                    </Inline>
+                  </Stack>
+                </Box>
               )}
-            </SummaryCard>
 
-            <SummaryCard
-              title="History corpus"
-              badge={<Lozenge appearance={history.total > 0 ? "success" : "warning"}>{history.total} closed epics</Lozenge>}
-            >
-              <Stack space="space.100">
-                <Inline space="space.100" shouldWrap>
-                  <Lozenge appearance="default">{publicCount} public dataset</Lozenge>
-                  <Lozenge appearance="default">{liveHistoryCount} site history</Lozenge>
-                </Inline>
-                <Muted>
-                  Public dataset imported: {formatDate(data.meta?.lastPublicImportAt)}
-                </Muted>
-                <Muted>Site history backfilled: {formatDate(data.meta?.lastBackfillAt)}</Muted>
-                <Muted>
-                  Last calibration: {formatDate(data.meta?.lastCalibrationAt)}
-                  {data.meta?.calibrationStatus
-                    ? ` (${data.meta.calibrationStatus.checked} checked, ${data.meta.calibrationStatus.graded} graded, ${data.meta.calibrationStatus.pending} pending)`
-                    : ""}
-                </Muted>
-                {(data.meta?.backfillProjects ?? []).length > 0 && (
-                  <Muted>Backfilled projects: {data.meta.backfillProjects.join(", ")}</Muted>
-                )}
-              </Stack>
-            </SummaryCard>
-          </Inline>
+              <Inline space="space.150" shouldWrap alignBlock="start">
+                <PerformanceCard
+                  title="Live performance"
+                  badge={<Lozenge appearance="new">Live</Lozenge>}
+                >
+                  {model.hasLive ? (
+                    <Stack space="space.150">
+                      <Inline space="space.300" shouldWrap>
+                        <Stat
+                          label="Predictions"
+                          value={liveSummary.total ?? 0}
+                          hint={`${liveSummary.graded ?? 0} graded`}
+                        />
+                        <Stat
+                          label="Hit rate"
+                          value={formatPct(liveSummary.precision)}
+                          hint={`${liveSummary.hits ?? 0} hits · ${liveSummary.misses ?? 0} misses`}
+                        />
+                        <Stat
+                          label="Unknown share"
+                          value={formatPct(liveSummary.unknownShare)}
+                          hint="excluded from hit rate"
+                        />
+                      </Inline>
+                      <ConfidenceBar
+                        label="Live hit rate"
+                        value={liveSummary.precision}
+                        hint={liveSummary.pending > 0 ? `${liveSummary.pending} prediction${liveSummary.pending === 1 ? "" : "s"} pending — epic still open or post-release window not elapsed.` : "No pending predictions."}
+                      />
+                    </Stack>
+                  ) : (
+                    <Text size="small">
+                      No live predictions for this project yet. Open an epic and use its Premortem
+                      panel to start a challenge.
+                    </Text>
+                  )}
+                </PerformanceCard>
 
-          <Box xcss={styles.card}>
-            <Stack space="space.150">
-              <Stack space="space.050">
-                <Heading as="h3" size="small">Data &amp; calibration</Heading>
-                <Muted>
-                  All three actions are read-only toward Jira except for local app storage. Importing
-                  and backfilling never modify Jira issues or Confluence pages.
-                </Muted>
-              </Stack>
-              <Inline space="space.100" shouldWrap alignBlock="center">
-                <Button appearance="primary" onClick={importPublic} isDisabled={Boolean(busy)}>
-                  {busy === "Importing public backtest data and replaying the backtest…"
-                    ? "Importing…"
-                    : "Import public backtest data"}
-                </Button>
-                {projectKey && (
-                  <Button appearance="subtle" onClick={backfill} isDisabled={Boolean(busy)}>
-                    {busy === `Backfilling closed epics from ${projectKey}…`
-                      ? "Backfilling…"
-                      : `Backfill closed epics from ${projectKey}`}
-                  </Button>
-                )}
-                <Button appearance="subtle" onClick={calibrate} isDisabled={Boolean(busy)}>
-                  {busy === "Checking live predictions against closed epics…"
-                    ? "Checking…"
-                    : "Run calibration"}
-                </Button>
+                <PerformanceCard
+                  title="Backtest (public data)"
+                  badge={<Lozenge appearance="default">Replayed</Lozenge>}
+                >
+                  {model.hasBacktest ? (
+                    <Stack space="space.150">
+                      <Inline space="space.300" shouldWrap>
+                        <Stat label="Predictions" value={backtestSummary.total ?? 0} hint={`${backtestSummary.graded ?? 0} graded`} />
+                        <Stat label="Lift" value={formatLift(model.backtestLift)} hint={`vs ${formatPct(model.backtestBaseRate)} base rate`} />
+                        <Stat label="Unknown share" value={formatPct(backtestSummary.unknownShare)} hint="never counted as hits" />
+                      </Inline>
+                      <ConfidenceBar
+                        label="Backtest hit rate"
+                        value={backtestSummary.precision}
+                        hint={`${backtestSummary.hits ?? 0} hits · ${backtestSummary.misses ?? 0} misses`}
+                      />
+                      <ConfidenceBar
+                        label="Base rate"
+                        value={model.backtestBaseRate}
+                        hint="Unconditional rate across evaluable public epics"
+                      />
+                      <Muted>
+                        {model.evaluatedEpics ?? "—"} evaluated closed epics
+                        {model.precedentEpics != null
+                          ? ` · ${model.precedentEpics} had comparable precedent (${formatPct(model.backtestCoverage)} coverage)`
+                          : ""}
+                        {model.backtestMeta?.holdoutEpics != null
+                          ? ` · ${model.backtestMeta.holdoutEpics}-epic recency holdout`
+                          : ""}
+                      </Muted>
+                    </Stack>
+                  ) : (
+                    <Stack space="space.100">
+                      <Text size="small">
+                        No backtest imported yet. Import the bundled public Apache Jira dataset to
+                        replay the evidence engine against real closed epics.
+                      </Text>
+                      <Inline>
+                        <Button appearance="subtle" onClick={importPublic} isDisabled={Boolean(busy)}>
+                          Import public backtest data
+                        </Button>
+                      </Inline>
+                    </Stack>
+                  )}
+                </PerformanceCard>
+
+                <PerformanceCard
+                  title="History corpus"
+                  badge={
+                    <Lozenge appearance={model.historyTotal > 0 ? "success" : "warning"}>
+                      {model.historyTotal} closed epics
+                    </Lozenge>
+                  }
+                >
+                  <Stack space="space.100">
+                    <Inline space="space.075" shouldWrap>
+                      <Lozenge appearance="default">{model.publicCount} public dataset</Lozenge>
+                      <Lozenge appearance="default">{model.siteCount} site history</Lozenge>
+                    </Inline>
+                    <Muted>Public dataset imported: {formatDate(model.meta.lastPublicImportAt)}</Muted>
+                    <Muted>Site history backfilled: {formatDate(model.meta.lastBackfillAt)}</Muted>
+                    <Muted>
+                      Last calibration: {formatDate(model.meta.lastCalibrationAt)}
+                      {model.meta.calibrationStatus
+                        ? ` (${model.meta.calibrationStatus.checked} checked, ${model.meta.calibrationStatus.graded} graded, ${model.meta.calibrationStatus.pending} pending)`
+                        : ""}
+                    </Muted>
+                    {(model.meta.backfillProjects ?? []).length > 0 && (
+                      <Muted>Backfilled projects: {model.meta.backfillProjects.join(", ")}</Muted>
+                    )}
+                  </Stack>
+                </PerformanceCard>
               </Inline>
+
+              <Box xcss={styles.card}>
+                <Stack space="space.150">
+                  <SectionHeader
+                    title="Backtest by risk area"
+                    subtitle="Replayed predictions on closed Apache Jira epics"
+                  />
+                  {model.hasBacktest ? (
+                    <PredictionsTable
+                      summary={backtestSummary}
+                      riskTypes={riskTypes}
+                      title="Hit rate against the base rate, with confidence tiers"
+                      emptyText="No backtested predictions yet."
+                    />
+                  ) : (
+                    <Muted>Import public backtest data to see per-risk results.</Muted>
+                  )}
+                  <Muted>
+                    Hit rate is hits ÷ (hits + misses). Unknown and pending outcomes are excluded from
+                    the hit rate and are never counted as hits. Confidence tiers stay Unproven or Weak
+                    when the sample is too small to support a claim.
+                  </Muted>
+                </Stack>
+              </Box>
+
+              <Box xcss={styles.card}>
+                <Stack space="space.150">
+                  <SectionHeader
+                    title="Live by risk area"
+                    subtitle={projectKey ? `Project ${projectKey}` : "All live predictions on this site"}
+                  />
+                  {model.hasLive ? (
+                    <PredictionsTable
+                      summary={liveSummary}
+                      riskTypes={riskTypes}
+                      title="Stored from challenges run in this site"
+                      emptyText="No live predictions for these filters yet."
+                    />
+                  ) : (
+                    <Text size="small">
+                      No live predictions yet. Open an epic in Jira and run a Premortem challenge to
+                      create tracked predictions.
+                    </Text>
+                  )}
+                </Stack>
+              </Box>
+
               <Muted>
-                Import replays the bundled Apache Jira dataset (time-forward, no future data) inside
-                this installation. Backfill fetches up to 5 recently resolved epics from
-                {projectKey ? ` ${projectKey}` : " this project"} with their children and changelogs
-                into the site history corpus. Calibration grades stored live predictions for epics
-                that have closed; it also runs hourly and when epics update.
+                Every figure is computed from stored predictions. Unknown is shown separately and
+                never counted as a hit.{" "}
+                {model.docs?.backtestReportUrl && (
+                  <Link href={model.docs.backtestReportUrl} openNewTab>Read the backtest report</Link>
+                )}
+                {model.docs?.readmeUrl && (
+                  <>
+                    {" · "}
+                    <Link href={model.docs.readmeUrl} openNewTab>Read the methodology</Link>
+                  </>
+                )}
               </Muted>
-              <Box xcss={styles.subtle}>
-                <Stack space="space.050">
+            </Stack>
+          )}
+
+          {activeTab === "predictions" && (
+            <Stack space="space.150">
+              <Box xcss={styles.card}>
+                <Stack space="space.100">
+                  <SectionHeader
+                    title={`All predictions (${filtered.length})`}
+                    subtitle="Every prediction carries its source label and real citations."
+                  />
+                  <Inline space="space.100" alignBlock="end" shouldWrap>
+                    <Box>
+                      <Select
+                        options={originOptions}
+                        value={originOptions.find((o) => o.value === originFilter) ?? originOptions[0]}
+                        onChange={(option) => {
+                          setOriginFilter(option?.value ?? "all");
+                          setLimit(30);
+                        }}
+                        spacing="compact"
+                      />
+                    </Box>
+                    <Box>
+                      <Select
+                        options={typeOptions}
+                        value={typeOptions.find((o) => o.value === typeFilter) ?? typeOptions[0]}
+                        onChange={(option) => {
+                          setTypeFilter(option?.value ?? "all");
+                          setLimit(30);
+                        }}
+                        spacing="compact"
+                      />
+                    </Box>
+                  </Inline>
+                </Stack>
+              </Box>
+
+              {model.predictions.length === 0 && (
+                <Box xcss={styles.card}>
+                  <Stack space="space.100">
+                    <Heading as="h3" size="small">No predictions recorded yet</Heading>
+                    <Text>
+                      Import public backtest data or challenge an epic from its Premortem issue
+                      panel to start building the track record.
+                    </Text>
+                  </Stack>
+                </Box>
+              )}
+              {model.predictions.length > 0 && filtered.length === 0 && (
+                <Box xcss={styles.subtle}>
+                  <Text>No predictions match these filters.</Text>
+                </Box>
+              )}
+              {visible.map((p) => (
+                <PredictionCard key={p.id} prediction={p} origin={origin} riskTypes={riskTypes} />
+              ))}
+              {filtered.length > visible.length && (
+                <Inline space="space.100" alignBlock="center">
+                  <Button appearance="subtle" onClick={() => setLimit((n) => n + 30)}>
+                    Show more ({filtered.length - visible.length} remaining)
+                  </Button>
+                </Inline>
+              )}
+            </Stack>
+          )}
+
+          {activeTab === "data" && (
+            <Stack space="space.200">
+              <Box xcss={styles.card}>
+                <Stack space="space.150">
+                  <SectionHeader
+                    title="Data &amp; calibration"
+                    subtitle="Both import and backfill are read-only toward Jira; only local app storage changes."
+                  />
+                  <Inline space="space.100" shouldWrap alignBlock="center">
+                    <Button appearance="primary" onClick={importPublic} isDisabled={Boolean(busy)}>
+                      {busy === "Importing public backtest data and replaying the backtest…"
+                        ? "Importing…"
+                        : "Import public backtest data"}
+                    </Button>
+                    {projectKey && (
+                      <Button appearance="subtle" onClick={backfill} isDisabled={Boolean(busy)}>
+                        {busy === `Backfilling closed epics from ${projectKey}…`
+                          ? "Backfilling…"
+                          : `Backfill closed epics from ${projectKey}`}
+                      </Button>
+                    )}
+                    <Button appearance="subtle" onClick={calibrate} isDisabled={Boolean(busy)}>
+                      {busy === "Checking live predictions against closed epics…"
+                        ? "Checking…"
+                        : "Run calibration"}
+                    </Button>
+                  </Inline>
+                  <Muted>
+                    Import replays the bundled Apache Jira dataset inside this installation. Backfill
+                    fetches up to 5 recently resolved epics from{" "}
+                    {projectKey ? projectKey : "the project"} with their children and changelogs.
+                    Calibration grades stored live predictions for epics that have closed.
+                  </Muted>
+                </Stack>
+              </Box>
+
+              <Box xcss={styles.card}>
+                <Stack space="space.150">
+                  <SectionHeader
+                    title="Forge LLM"
+                    subtitle="Optional AI question phrasing and semantic Judge pass; off by default."
+                  />
                   <Inline space="space.100" alignBlock="center" shouldWrap>
                     <Toggle
                       id="premortem-llm-toggle"
-                      isChecked={Boolean(data.meta?.llmEnabled)}
+                      isChecked={Boolean(model.llmEnabled)}
                       onChange={(event) => toggleLlm(Boolean(event?.target?.checked))}
                       isDisabled={Boolean(busy)}
                       label="Use Forge LLM for question phrasing and Judge nuance"
                     />
-                    <Text weight="semibold">
-                      Use Forge LLM for question phrasing and Judge nuance (optional)
-                    </Text>
+                    <Text weight="semibold">Use Forge LLM</Text>
                   </Inline>
                   <Muted>
-                    Off by default: questions use deterministic templates built from the evidence
-                    pack and the Judge uses its deterministic gate, so no Forge LLM calls are made
-                    or charged. Turn on to let the app use Atlassian-hosted Claude for question
-                    phrasing and a semantic Judge pass; the citation guard and deterministic checks
-                    still apply, and LLM failures fall back automatically.
+                    Off by default: deterministic templates and the deterministic Judge make no Forge
+                    LLM calls. When on, the citation guard and deterministic checks still apply and
+                    any LLM failure falls back automatically.
                   </Muted>
                 </Stack>
               </Box>
-            </Stack>
-          </Box>
 
-          {backtestSummary && (backtestSummary.total ?? 0) > 0 && (
-            <Stack space="space.100">
-              <Heading as="h3" size="small">Backtest (public data) by risk type</Heading>
-              <PredictionsTable
-                summary={backtestSummary}
-                title="Replayed predictions on closed Apache Jira epics"
-                emptyText="No backtested predictions yet."
-              />
+              <Box xcss={styles.card}>
+                <Stack space="space.150">
+                  <SectionHeader title="Provenance &amp; limits" />
+                  <Muted>
+                    Live predictions come from challenges run in this Jira site. Backtest (replayed)
+                    predictions are produced by replaying the same evidence engine and thresholds at
+                    each public epic&apos;s planning cutoff, using only history resolved before that
+                    cutoff; they come from Apache Software Foundation Jira data and carry their own
+                    provenance label. Unknown outcomes are caused by missing changelog or baseline
+                    evidence and are never counted as hits. A hit rate on a small number of graded
+                    predictions is shown as an unproven tier.
+                  </Muted>
+                  <Inline space="space.100" shouldWrap>
+                    {model.docs?.backtestReportUrl && (
+                      <Link href={model.docs.backtestReportUrl} openNewTab>Backtest report</Link>
+                    )}
+                    {model.docs?.readmeUrl && (
+                      <Link href={model.docs.readmeUrl} openNewTab>Methodology &amp; README</Link>
+                    )}
+                  </Inline>
+                </Stack>
+              </Box>
             </Stack>
           )}
-
-          <Stack space="space.100">
-            <Heading as="h3" size="small">
-              Live predictions by risk type{projectKey ? ` · ${projectKey}` : ""}
-            </Heading>
-            <PredictionsTable
-              summary={liveSummary}
-              title="Stored from challenges run in this site"
-              emptyText="No live predictions yet. Open an epic and run a Premortem challenge to create tracked predictions."
-            />
-          </Stack>
-
-          <Stack space="space.150">
-            <Inline spread="space-between" alignBlock="center" shouldWrap>
-              <Heading as="h3" size="small">All predictions ({filtered.length})</Heading>
-              <Inline space="space.100" alignBlock="end" shouldWrap>
-                <Box>
-                  <Select
-                    options={originOptions}
-                    value={originOptions.find((o) => o.value === originFilter) ?? originOptions[0]}
-                    onChange={(option) => {
-                      setOriginFilter(option?.value ?? "all");
-                      setLimit(30);
-                    }}
-                    spacing="compact"
-                  />
-                </Box>
-                <Box>
-                  <Select
-                    options={typeOptions}
-                    value={typeOptions.find((o) => o.value === typeFilter) ?? typeOptions[0]}
-                    onChange={(option) => {
-                      setTypeFilter(option?.value ?? "all");
-                      setLimit(30);
-                    }}
-                    spacing="compact"
-                  />
-                </Box>
-              </Inline>
-            </Inline>
-
-            {allPredictions.length === 0 && (
-              <SectionMessage appearance="information" title="No predictions recorded yet">
-                <Text>
-                  Import the public backtest data above to see replayed predictions, or open an epic
-                  in Jira and run Premortem from its issue panel to create live tracked predictions.
-                  Live predictions are graded automatically when the epic closes.
-                </Text>
-              </SectionMessage>
-            )}
-            {allPredictions.length > 0 && filtered.length === 0 && (
-              <Box xcss={styles.subtle}>
-                <Text>No predictions match these filters.</Text>
-              </Box>
-            )}
-            {visible.map((p) => (
-              <PredictionCard key={p.id} prediction={p} origin={origin} />
-            ))}
-            {filtered.length > visible.length && (
-              <Inline space="space.100" alignBlock="center">
-                <Button appearance="subtle" onClick={() => setLimit((n) => n + 30)}>
-                  Show more ({filtered.length - visible.length} remaining)
-                </Button>
-              </Inline>
-            )}
-          </Stack>
-
-          <Box xcss={styles.subtle}>
-            <Stack space="space.050">
-              <Text size="small" weight="semibold">Provenance and limits</Text>
-              <Muted>
-                Live predictions come from challenges run in this Jira site and are tracked as the
-                epics close. Backtest (replayed) predictions are produced by replaying the same
-                evidence engine and thresholds at each public epic&apos;s planning cutoff, using only
-                history resolved before that cutoff; they come from Apache Software Foundation Jira
-                data (public-dataset) and carry their own provenance label. Unknown outcomes are
-                caused by missing changelog or baseline evidence and are never counted as hits. A
-                hit rate on a small number of graded predictions is shown as an unproven tier.
-              </Muted>
-              {data.docs?.readmeUrl && (
-                <Link href={data.docs.readmeUrl} openNewTab>
-                  Read the methodology and README
-                </Link>
-              )}
-            </Stack>
-          </Box>
         </Stack>
       )}
     </Stack>

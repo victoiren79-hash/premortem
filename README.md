@@ -36,8 +36,9 @@ More speed and more AI do not ship with confidence unless teams use the context 
 
 ### Built for the place teams already work
 
-- **Jira issue panel** (Forge UI Kit 2): four-stage progress strip (Evidence → Interview → Review → Track record), onboarding in three steps, interview progress and verdicts, risk cards with evidence citations, approve/edit/dismiss modals, Confluence space picker, confirm gate, tracked predictions and calibration.
-- **Jira project page**: track-record summary cards, per-type tables, filters (`All`, `Live`, `Backtest (replayed)`, `Backtest (public data)`), prediction cards, import/backfill/calibration actions, optional Forge LLM toggle, provenance and limits. Loading, empty, error and success states are explicit.
+- **Jira issue panel** (Forge UI Kit 2): a compact status and entry point — onboarding, interview progress, review summary with proposed risks, or tracking outcomes — with one clear next action. Detailed work happens in a dedicated fullscreen challenge/review workspace opened from the panel, not in an issue description.
+- **Challenge workspace**: a focused UI Kit modal with a four-stage rail, progress, dimension states, one question at a time, historical evidence citations, answer area, inline Judge verdict, readiness summary, risk cards with approve/edit/dismiss subviews, and a confirm bar that stays disabled until a Confluence space is chosen.
+- **Jira project page**: track record organized into **Overview**, **Predictions** and **Data & settings** tabs — live performance, backtest performance with hit-rate and base-rate bars, per-risk tables, filters, prediction cards, import/backfill/calibration actions, optional Forge LLM toggle, provenance and limits. Loading, empty, error and success states are explicit.
 - **Confluence**: a native readiness brief page with the readiness table, open items, risks, evidence, optional connected context and method/limits.
 - **Rovo + MCP**: `get_risk_patterns(component, limit?)` and `premortem_review(epic)` are shared by the "Premortem Interrogator" Rovo agent and a `rovo:mcp` server. Both are read-only. An open-source agent skill is in [`skills/premortem/SKILL.md`](skills/premortem/SKILL.md).
 - **Teamwork Graph** (optional, read-only): verified issue status/type/assignee appears in the challenge and review views, the brief's "Connected context" section and MCP `connectedContext`; it never affects rates, citations or grades.
@@ -112,7 +113,7 @@ skills/premortem/         Open-source MCP agent skill
 
 ```bash
 npm install
-npm test            # 152 tests in 13 files (106 core + 46 Forge-service flows)
+npm test            # 163 tests in 14 files (106 core + 57 Forge-service/UI-model flows)
 npm run typecheck   # TypeScript core typecheck
 npm run judge-eval  # regenerate data/judge-eval.json + docs/judge-eval.md
 npm run backtest    # regenerate data/backtest.json + docs/backtest-report.md
@@ -121,7 +122,7 @@ npm run build       # compile core + sync vendor/data into app/
 
 | Check | Result |
 |---|---|
-| Automated tests (`npm test`) | **152 passed** across 13 files (core engine, signals, Judge, questions, brief, calibration, backtest + Forge service flows with in-memory KVS/Jira/Confluence/LLM/Graph fakes) |
+| Automated tests (`npm test`) | **163 passed** across 14 files (core engine, signals, Judge, questions, brief, calibration, backtest + Forge service flows and pure UI view models with in-memory KVS/Jira/Confluence/LLM/Graph fakes) |
 | Core typecheck | clean |
 | Manifest / lint | manifest schema validation passes; logged-in `forge lint`: 0 errors, 1 future-dated `app.rovo` metadata warning (the installed manifest schema 13.11.0 rejects that field; required from 5 Jan 2027) |
 | Backtest over real Apache Jira data | 145 closed epics replayed, 29 precedent (20.0% coverage), 55 flagged predictions, 24 hits / 31 misses / 0 unknown, **43.6% precision vs 27.9% base rate (1.57× lift)**; 30% recency holdout 33.3% vs 25.3% (1.32×); per-type tiers honest (see below) |

@@ -1,9 +1,12 @@
 import React from "react";
 import {
   Box,
+  Heading,
+  Icon,
   Inline,
   Link,
   Lozenge,
+  ProgressBar,
   SectionMessage,
   Spinner,
   Stack,
@@ -13,6 +16,14 @@ import {
 import { invoke } from "@forge/bridge";
 
 export const styles = {
+  surface: xcss({
+    backgroundColor: "color.background.neutral",
+    borderRadius: "radius.medium",
+    padding: "space.200",
+    borderColor: "color.border",
+    borderStyle: "solid",
+    borderWidth: "border.width",
+  }),
   card: xcss({
     backgroundColor: "color.background.neutral",
     borderRadius: "radius.medium",
@@ -26,16 +37,21 @@ export const styles = {
     borderRadius: "radius.small",
     padding: "space.150",
   }),
-  highlighted: xcss({
+  inset: xcss({
+    backgroundColor: "color.background.neutral.subtle",
+    borderRadius: "radius.small",
+    padding: "space.100",
+  }),
+  selected: xcss({
     backgroundColor: "color.background.selected",
     borderRadius: "radius.small",
     padding: "space.150",
   }),
 };
 
-export function Card({ children, subtle = false }) {
+export function Card({ children, subtle = false, inset = false }) {
   return (
-    <Box xcss={subtle ? styles.subtle : styles.card}>
+    <Box xcss={inset ? styles.inset : subtle ? styles.subtle : styles.card}>
       <Stack space="space.100">{children}</Stack>
     </Box>
   );
@@ -46,6 +62,46 @@ export function Muted({ children, ...rest }) {
     <Text size="small" color="color.text.subtle" {...rest}>
       {children}
     </Text>
+  );
+}
+
+export function AppMark({ label = "Premortem" }) {
+  return (
+    <Inline space="space.075" alignBlock="center">
+      <Icon glyph="shield" label="" size="small" />
+      <Text weight="semibold">{label}</Text>
+    </Inline>
+  );
+}
+
+export function PanelHeader({ title, subtitle, statusLabel, statusAppearance = "default", modeLabel, right }) {
+  return (
+    <Inline spread="space-between" alignBlock="center" shouldWrap>
+      <Inline space="space.100" alignBlock="center">
+        <Icon glyph="shield" label="" size="medium" />
+        <Stack space="space.025">
+          <Heading as="h2" size="small">{title}</Heading>
+          {subtitle ? <Muted>{subtitle}</Muted> : null}
+        </Stack>
+      </Inline>
+      <Inline space="space.050" shouldWrap alignBlock="center">
+        {modeLabel ? <Lozenge appearance="default">{modeLabel}</Lozenge> : null}
+        {statusLabel ? <Lozenge appearance={statusAppearance}>{statusLabel}</Lozenge> : null}
+        {right}
+      </Inline>
+    </Inline>
+  );
+}
+
+export function SectionHeader({ title, subtitle, action }) {
+  return (
+    <Inline spread="space-between" alignBlock="center" shouldWrap>
+      <Stack space="space.025">
+        <Heading as="h3" size="small">{title}</Heading>
+        {subtitle ? <Muted>{subtitle}</Muted> : null}
+      </Stack>
+      {action}
+    </Inline>
   );
 }
 
@@ -64,6 +120,15 @@ export function ErrorBanner({ message, title = "Premortem could not complete tha
   if (!message) return null;
   return (
     <SectionMessage appearance="error" title={title}>
+      <Text>{message}</Text>
+    </SectionMessage>
+  );
+}
+
+export function Notice({ message, title = "Done" }) {
+  if (!message) return null;
+  return (
+    <SectionMessage appearance="success" title={title}>
       <Text>{message}</Text>
     </SectionMessage>
   );
@@ -98,6 +163,7 @@ export function tierMeta(tier) {
 }
 
 export function TierBadge({ tier }) {
+  if (!tier) return null;
   const meta = tierMeta(tier);
   return <Lozenge appearance={meta.appearance}>{meta.label}</Lozenge>;
 }
@@ -127,20 +193,19 @@ export function DimensionStateLozenge({ dimension, label, state }) {
           : state === "current"
             ? "information"
             : "default";
-  const symbol =
+  const text =
     state === "accepted"
-      ? "✓ "
+      ? "Accepted"
       : state === "flagged" || state === "vague"
-        ? "! "
+        ? "Needs work"
         : state === "unanswered"
-          ? "— "
+          ? "Unanswered"
           : state === "current"
-            ? "● "
-            : "○ ";
+            ? "Current"
+            : "Pending";
   return (
     <Lozenge appearance={appearance}>
-      {symbol}
-      {label}
+      {label ?? dimension}: {text}
     </Lozenge>
   );
 }
@@ -158,9 +223,40 @@ export function CitationList({ citations }) {
           ) : (
             <Text weight="semibold">{c.key}</Text>
           )}
-          <Muted>{c.signal}</Muted>
+          {c.signal ? <Muted>{c.signal}</Muted> : null}
         </Inline>
       ))}
+    </Stack>
+  );
+}
+
+export function ConfidenceBar({ label, value, hint }) {
+  const numeric =
+    value === null || value === undefined || Number.isNaN(Number(value))
+      ? null
+      : Math.max(0, Math.min(1, Number(value)));
+  return (
+    <Stack space="space.025">
+      <Inline spread="space-between" alignBlock="center">
+        <Text size="small" weight="semibold">{label}</Text>
+        <Text size="small">{formatPct(numeric)}</Text>
+      </Inline>
+      {numeric !== null ? (
+        <ProgressBar value={numeric} ariaLabel={label} />
+      ) : (
+        <Muted>No evaluable predictions yet</Muted>
+      )}
+      {hint ? <Muted>{hint}</Muted> : null}
+    </Stack>
+  );
+}
+
+export function Stat({ label, value, hint }) {
+  return (
+    <Stack space="space.025">
+      <Muted>{label}</Muted>
+      <Heading as="h3" size="medium">{value}</Heading>
+      {hint ? <Muted>{hint}</Muted> : null}
     </Stack>
   );
 }

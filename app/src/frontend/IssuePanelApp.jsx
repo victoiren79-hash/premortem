@@ -3,6 +3,7 @@ import {
   Box,
   Button,
   Heading,
+  Icon,
   Inline,
   Link,
   Lozenge,
@@ -24,130 +25,142 @@ import {
   DimensionStateLozenge,
   ErrorBanner,
   Muted,
+  Notice,
   OutcomeBadge,
+  PanelHeader,
+  SectionHeader,
   TierBadge,
   VerdictBadge,
   Working,
   briefPageUrl,
-  formatLift,
   formatPct,
   invokeSafe,
+  issueBrowseUrl,
   styles,
 } from "./ui.jsx";
+import {
+  countPredictionOutcomes,
+  derivePanelSummary,
+  deriveRiskReview,
+  labelForDimension,
+} from "./viewModels.js";
 
-const CHALLENGE_STAGES = ["1. Evidence", "2. Interview", "3. Review", "4. Track record"];
+const STAGES = ["Evidence", "Interview", "Review", "Track record"];
 
-function stageIndexFor(session) {
-  if (!session) return 0;
-  if (session.status === "in_challenge") return 1;
-  if (session.status === "briefed") return 2;
-  return 3;
+function StageRail({ active = 0 }) {
+  return (
+    <Inline space="space.050" shouldWrap alignBlock="center">
+      {STAGES.map((label, index) => (
+        <Lozenge
+          key={label}
+          appearance={index === active ? "information" : index < active ? "success" : "default"}
+        >
+          {index < active ? "✓ " : index === active ? "● " : "○ "}
+          {label}
+        </Lozenge>
+      ))}
+    </Inline>
+  );
 }
 
-function StageFlow({ session }) {
-  const current = stageIndexFor(session);
+function LoadingCard({ label = "Loading Premortem…" }) {
   return (
-    <Box xcss={styles.subtle}>
-      <Stack space="space.050">
-        <Muted>Challenge stages</Muted>
-        <Inline space="space.050" shouldWrap>
-          {CHALLENGE_STAGES.map((label, index) => (
-            <Lozenge
-              key={label}
-              appearance={index === current ? "information" : index < current ? "success" : "default"}
-            >
-              {index < current ? "✓ " : index === current ? "● " : "○ "}
-              {label}
-            </Lozenge>
-          ))}
+    <Box xcss={styles.card}>
+      <Inline space="space.100" alignBlock="center">
+        <Spinner size="small" label={label} />
+        <Text>{label}</Text>
+      </Inline>
+    </Box>
+  );
+}
+
+function OnboardingPanel({ state, summary, issueType, onChallenge, busy, onToggleLlm }) {
+  const isEpic = !issueType || /epic/i.test(String(issueType));
+  return (
+    <Box xcss={styles.card}>
+      <Stack space="space.200">
+        <Stack space="space.050">
+          <Heading as="h3" size="small">Review this epic before work starts</Heading>
+          <Text>
+            Compare it with closed epics from your Jira history, answer five strict questions, and
+            turn the risks into a confirmed brief and Jira issues.
+          </Text>
+        </Stack>
+
+        <Inline space="space.075" shouldWrap alignBlock="center">
+          <Lozenge appearance={summary.historyCount > 0 ? "success" : "warning"}>
+            {summary.historyCount} closed epic{summary.historyCount === 1 ? "" : "s"} in history
+          </Lozenge>
+          {summary.publicCount > 0 && <Lozenge appearance="default">{summary.publicCount} public dataset</Lozenge>}
+          {summary.siteCount > 0 && <Lozenge appearance="default">{summary.siteCount} site history</Lozenge>}
+        </Inline>
+
+        {summary.historyCount === 0 && (
+          <Box xcss={styles.subtle}>
+            <Text size="small">
+              No history yet — Premortem will run structural checks only. Import public backtest data
+              on the project track-record page to add precedent evidence.
+            </Text>
+          </Box>
+        )}
+
+        {!isEpic && (
+          <SectionMessage appearance="information" title="Not an epic">
+            <Text>
+              This issue is a {String(issueType)}. Premortem works best on epics; you can still run a
+              review using its children.
+            </Text>
+          </SectionMessage>
+        )}
+
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Button appearance="primary" onClick={onChallenge} isDisabled={Boolean(busy)}>
+            Challenge this epic
+          </Button>
+          <Muted>Read-only until you confirm.</Muted>
+        </Inline>
+
+        <Inline spread="space-between" alignBlock="center" shouldWrap>
+          <Inline space="space.075" alignBlock="center">
+            <Toggle
+              id="premortem-llm-toggle"
+              isChecked={Boolean(summary.llmEnabled)}
+              onChange={(event) => onToggleLlm(Boolean(event?.target?.checked))}
+              isDisabled={Boolean(busy)}
+              label="Use Forge LLM for question phrasing and Judge nuance"
+            />
+            <Text size="small" weight="semibold">Use Forge LLM</Text>
+          </Inline>
+          <Muted>Optional · off by default</Muted>
         </Inline>
       </Stack>
     </Box>
   );
 }
 
-function Onboarding({ issueType, state, onChallenge, busy, llmEnabled = false, onToggleLlm }) {
-  const history = state?.history ?? { total: 0, bySource: {} };
-  const backtest = state?.backtest ?? null;
-  const isEpic = !issueType || /epic/i.test(String(issueType));
-  const total = history.total ?? 0;
-  const publicCount = history.bySource?.["public-dataset"] ?? 0;
-  const liveCount = history.bySource?.["jira-live"] ?? 0;
+function InterviewPanel({ session, summary, onOpen, busy }) {
+  const progress = summary.progress;
+  const progressValue = progress.total > 0 ? progress.answered / progress.total : 0;
   return (
     <Stack space="space.150">
       <Box xcss={styles.card}>
         <Stack space="space.150">
-          <Stack space="space.050">
-            <Heading as="h3" size="small">Cross-examine this epic before work starts</Heading>
-            <Text>
-              Premortem compares this epic with your organization&apos;s own closed epics, asks one
-              evidence-backed question for each risk dimension, and grades every answer strictly.
-              It then tracks whether its predictions came true.
-            </Text>
-          </Stack>
-          <Box xcss={styles.subtle}>
-            <Stack space="space.050">
-              <Text size="small" weight="semibold">What happens when you challenge</Text>
-              <Muted>1. Premortem reads this epic and finds comparable closed epics — or runs structural checks if there are not enough.</Muted>
-              <Muted>2. It asks five strict questions (dependencies, scope, ownership, rollback, testing) and rejects vague answers.</Muted>
-              <Muted>3. You review proposed risks; Confirm &amp; create writes the Confluence brief and Jira risk issues, then tracks predictions until grading.</Muted>
-            </Stack>
-          </Box>
-          {!isEpic && (
-            <SectionMessage appearance="information" title="Not an epic">
-              <Text>
-                This issue is a {String(issueType)}. Premortem is designed for epics; you can still
-                run a challenge on it using its children.
-              </Text>
-            </SectionMessage>
-          )}
-          <Inline space="space.100" shouldWrap>
-            <Lozenge appearance={total > 0 ? "success" : "warning"}>
-              {total} closed epic{total === 1 ? "" : "s"} in history
-            </Lozenge>
-            <Lozenge appearance="default">{publicCount} public backtest</Lozenge>
-            <Lozenge appearance="default">{liveCount} site history</Lozenge>
-            {backtest?.overall?.precision != null && (
-              <Lozenge appearance="information">
-                Backtest precision {formatPct(backtest.overall.precision)} · lift{" "}
-                {formatLift(backtest.overall.lift)}
-              </Lozenge>
-            )}
+          <SectionHeader
+            title="Interview in progress"
+            subtitle={`${progress.accepted} accepted · next: ${progress.dimensionLabel}`}
+            action={<Text size="small" weight="semibold">{progress.answered} of {progress.total} answered</Text>}
+          />
+          <ProgressBar value={progressValue} ariaLabel="Interview progress" />
+          <Inline space="space.050" shouldWrap>
+            {session.dimensions.map((d) => (
+              <DimensionStateLozenge key={d.dimension} dimension={d.dimension} label={d.label} state={d.state} />
+            ))}
           </Inline>
-          {total === 0 && (
-            <SectionMessage appearance="information" title="No closed-epic history yet">
-              <Text>
-                Premortem will run structural checks only until history exists. Open the
-                project&apos;s Premortem track record page to import the public backtest data or
-                backfill closed epics from this Jira project.
-              </Text>
-            </SectionMessage>
-          )}
-          <Stack space="space.050">
-            <Inline space="space.100" alignBlock="center" shouldWrap>
-              <Toggle
-                id="premortem-llm-toggle"
-                isChecked={Boolean(llmEnabled)}
-                onChange={(event) => onToggleLlm(Boolean(event?.target?.checked))}
-                isDisabled={Boolean(busy)}
-                label="Use Forge LLM for question phrasing and Judge nuance"
-              />
-              <Text weight="semibold">Use Forge LLM (optional, off by default)</Text>
-            </Inline>
-            <Muted>
-              When off, questions use deterministic templates and the Judge uses its deterministic
-              gate, so no Forge LLM usage is incurred. When on, the app phrases questions and
-              reviews answers with Atlassian-hosted Claude under the same citation guard and
-              deterministic checks.
-            </Muted>
-          </Stack>
           <Inline space="space.100" alignBlock="center" shouldWrap>
-            <Button appearance="primary" onClick={onChallenge} isDisabled={Boolean(busy)}>
-              Challenge this epic
+            <Button appearance="primary" onClick={onOpen} isDisabled={Boolean(busy)}>
+              {progress.answered > 0 ? "Continue interview" : "Start interview"}
             </Button>
-            <Muted>
-              Read-only until you confirm. Nothing is created in Jira or Confluence before then.
-            </Muted>
+            <Muted>One question at a time</Muted>
           </Inline>
         </Stack>
       </Box>
@@ -155,71 +168,225 @@ function Onboarding({ issueType, state, onChallenge, busy, llmEnabled = false, o
   );
 }
 
-function ChallengeView({ session, answer, setAnswer, onSubmit, onSkip, onNext, busy, origin, llmEnabled = false }) {
-  const question = session.question;
-  const verdict = question ? session.verdicts?.[question.dimension] ?? null : null;
-  const notAccepted = verdict && verdict.verdict !== "accepted";
-  const progressValue = session.progress.total > 0 ? session.progress.answered / session.progress.total : 0;
-  const epicUrl = session.epic?.sourceUrl || (origin && session.epicKey ? `${origin}/browse/${session.epicKey}` : null);
+function ReviewPanel({ summary, onOpen, busy }) {
+  const topRisks = summary.risks.slice(0, 3);
+  return (
+    <Box xcss={styles.card}>
+      <Stack space="space.150">
+        <SectionHeader
+          title="Risks ready for review"
+          subtitle={`${summary.acceptedDimensions} of ${summary.dimensionCount} dimensions accepted · ${summary.openItems.length} unresolved concern${summary.openItems.length === 1 ? "" : "s"}`}
+          action={<Lozenge appearance="warning">Awaiting review</Lozenge>}
+        />
+        <Inline space="space.075" shouldWrap>
+          <Lozenge appearance="information">{summary.riskCount} proposed risk{summary.riskCount === 1 ? "" : "s"}</Lozenge>
+          <Lozenge appearance="success">{summary.approvedCount} approved</Lozenge>
+          {summary.dismissedCount > 0 && <Lozenge appearance="removed">{summary.dismissedCount} dismissed</Lozenge>}
+        </Inline>
+        {topRisks.length > 0 && (
+          <Stack space="space.050">
+            {topRisks.map((risk) => (
+              <Inline key={risk.type} space="space.075" alignBlock="center" shouldWrap>
+                <Text size="small" weight="semibold">{labelForDimension(risk.type)}</Text>
+                <Muted>{risk.title}</Muted>
+              </Inline>
+            ))}
+            {summary.riskCount > topRisks.length && (
+              <Muted>+ {summary.riskCount - topRisks.length} more in review</Muted>
+            )}
+          </Stack>
+        )}
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Button appearance="primary" onClick={onOpen} isDisabled={Boolean(busy)}>
+            Review risks &amp; confirm
+          </Button>
+          <Muted>Brief and Jira issues are created only after confirmation.</Muted>
+        </Inline>
+      </Stack>
+    </Box>
+  );
+}
+
+function TrackingPanel({ session, summary, origin, onCheckCalibration, busy }) {
+  const confirm = session.confirm;
+  const pageUrl = briefPageUrl(confirm, origin);
+  const predictions = session.predictions ?? [];
+  const createdIssues = confirm?.createdIssues ?? [];
+  const counts = summary.counts ?? countPredictionOutcomes(predictions);
+  const busyChecking = busy === "Checking whether this epic has closed…";
+
   return (
     <Stack space="space.150">
-      <Box xcss={styles.subtle}>
-        <Stack space="space.100">
-          <Inline spread="space-between" alignBlock="center" shouldWrap>
-            <Text weight="semibold">
-              Readiness interview · {session.progress.accepted} of {session.progress.total} accepted
-            </Text>
-            <Muted>
-              {session.progress.answered} of {session.progress.total} answered
-            </Muted>
+      <Box xcss={styles.card}>
+        <Stack space="space.150">
+          <SectionHeader
+            title="Readiness brief"
+            subtitle={predictions.length > 0 ? "Predictions are tracked until graded." : "No predictions are stored for this epic."}
+            action={
+              <Lozenge appearance={counts.pending === 0 && counts.total > 0 ? "success" : "inprogress"}>
+                {counts.graded} of {counts.total} graded
+              </Lozenge>
+            }
+          />
+          <Inline space="space.075" shouldWrap>
+            {counts.hits > 0 && <Lozenge appearance="success">{counts.hits} hit{counts.hits === 1 ? "" : "s"}</Lozenge>}
+            {counts.misses > 0 && <Lozenge appearance="removed">{counts.misses} miss{counts.misses === 1 ? "es" : ""}</Lozenge>}
+            {counts.unknowns > 0 && <Lozenge appearance="warning">{counts.unknowns} unknown</Lozenge>}
+            {counts.pending > 0 && <Lozenge appearance="default">{counts.pending} pending</Lozenge>}
           </Inline>
-          <ProgressBar value={progressValue} ariaLabel="Questions answered" />
-          <Inline space="space.050" shouldWrap>
-            {session.dimensions.map((d) => (
-              <DimensionStateLozenge key={d.dimension} dimension={d.dimension} label={d.label} state={d.state} />
-            ))}
-          </Inline>
-          <Muted>
-            Evidence: {session.evidence.sourceLabel} · {session.evidence.history.shortlistCount ?? 0}{" "}
-            comparable closed epic{session.evidence.history.shortlistCount === 1 ? "" : "s"} ·{" "}
-            {session.evidence.history.totalClosed ?? 0} closed epics in history
-          </Muted>
-          {session.graphContext && (
-            <Muted>
-              Connected context verified via Teamwork Graph: {session.graphContext.issueType ?? "issue"}
-              {session.graphContext.status ? ` · ${session.graphContext.status}` : ""}
-              {session.graphContext.assignee ? ` · assignee ${session.graphContext.assignee}` : ""}
-            </Muted>
+          {(pageUrl || createdIssues.length > 0) && (
+            <Stack space="space.075">
+              {pageUrl && (
+                <Inline space="space.075" alignBlock="center">
+                  <Icon glyph="page" label="" size="small" />
+                  <Link href={pageUrl} openNewTab>Open readiness brief</Link>
+                </Inline>
+              )}
+              {createdIssues.length > 0 && (
+                <Stack space="space.050">
+                  <Muted>Risk issues</Muted>
+                  <Inline space="space.075" shouldWrap>
+                    {createdIssues.map((issue) =>
+                      issue.url ? (
+                        <Link key={issue.key} href={issue.url} openNewTab>{issue.key}</Link>
+                      ) : (
+                        <Text key={issue.key} size="small">{issue.key}</Text>
+                      ),
+                    )}
+                  </Inline>
+                </Stack>
+              )}
+              {createdIssues.length === 0 && (
+                <Muted>No Jira risk issues were approved; the brief records the review.</Muted>
+              )}
+            </Stack>
           )}
         </Stack>
       </Box>
 
+      <Box xcss={styles.card}>
+        <Stack space="space.150">
+          <SectionHeader
+            title="Predictions"
+            subtitle="Unknown is never counted as a hit; pending rows are graded when the epic closes or the post-release window elapses."
+          />
+          {predictions.map((p) => (
+            <Box key={p.riskType} xcss={styles.subtle}>
+              <Stack space="space.050">
+                <Inline space="space.075" alignBlock="center" shouldWrap>
+                  <OutcomeBadge outcome={p.outcome} pendingReason={p.pendingReason} />
+                  <Text weight="semibold">{p.title ?? labelForDimension(p.riskType)}</Text>
+                  <Lozenge appearance={p.basis === "precedent" ? "information" : "default"}>
+                    {p.basis === "precedent"
+                      ? `Precedent · ${formatPct(p.rate)} of ${p.nEvaluable}`
+                      : "Structural"}
+                  </Lozenge>
+                </Inline>
+                {p.outcome ? (
+                  <Muted>
+                    {p.outcome === "unknown"
+                      ? "Not counted as a hit. "
+                      : p.outcome === "hit"
+                        ? "Prediction came true. "
+                        : "Prediction did not come true. "}
+                    {p.outcomeReason ?? ""}
+                  </Muted>
+                ) : (
+                  <Muted>{p.pendingReason ?? "Waiting for the epic to close."}</Muted>
+                )}
+              </Stack>
+            </Box>
+          ))}
+          {predictions.length === 0 && (
+            <Text size="small">No predictions were stored for this epic, so there is nothing to calibrate yet.</Text>
+          )}
+          {predictions.length > 0 && counts.pending > 0 && (
+            <Inline space="space.100" alignBlock="center" shouldWrap>
+              <Button appearance="subtle" onClick={onCheckCalibration} isDisabled={Boolean(busy)}>
+                {busyChecking ? "Checking…" : "Check calibration now"}
+              </Button>
+              <Muted>Also runs hourly and when the epic is updated.</Muted>
+            </Inline>
+          )}
+          {predictions.length > 0 && counts.pending === 0 && (
+            <Muted>All predictions are graded. The project track-record page aggregates outcomes across epics.</Muted>
+          )}
+        </Stack>
+      </Box>
+    </Stack>
+  );
+}
+
+function WorkspaceTop({ session, activeStep }) {
+  return (
+    <Stack space="space.100">
+      <StageRail active={activeStep} />
+      <Inline spread="space-between" alignBlock="center" shouldWrap>
+        <Inline space="space.075" alignBlock="center">
+          <Icon glyph="shield" label="" size="small" />
+          <Text weight="semibold">{session.epic?.title ?? session.epicKey}</Text>
+          <Muted>· {session.epicKey}</Muted>
+        </Inline>
+        <Inline space="space.050" shouldWrap>
+          <Lozenge appearance={session.mode === "precedent" ? "information" : "warning"}>
+            {session.mode === "precedent" ? "Precedent-based" : "Structural only"}
+          </Lozenge>
+          <Muted>
+            {session.evidence?.history?.shortlistCount ?? 0} comparable ·{" "}
+            {session.evidence?.history?.totalClosed ?? 0} closed epics
+          </Muted>
+        </Inline>
+      </Inline>
+    </Stack>
+  );
+}
+
+function InterviewWorkspace({ session, answer, setAnswer, onSubmit, onSkip, onNext, busy }) {
+  const question = session.question;
+  const verdict = question ? session.verdicts?.[question.dimension] ?? null : null;
+  const notAccepted = verdict && verdict.verdict !== "accepted";
+  const progress = session.progress;
+  const progressValue = progress.total > 0 ? progress.answered / progress.total : 0;
+  const dimensionLabel =
+    session.dimensions.find((d) => d.dimension === question?.dimension)?.label ??
+    (question ? labelForDimension(question.dimension) : "Question");
+
+  return (
+    <Stack space="space.200">
+      <WorkspaceTop session={session} activeStep={1} />
+      <Stack space="space.075">
+        <Inline spread="space-between" alignBlock="center" shouldWrap>
+          <Text size="small" weight="semibold">
+            {progress.accepted} of {progress.total} dimensions accepted
+          </Text>
+          <Muted>{progress.answered} of {progress.total} answered</Muted>
+        </Inline>
+        <ProgressBar value={progressValue} ariaLabel="Interview progress" />
+        <Inline space="space.050" shouldWrap>
+          {session.dimensions.map((d) => (
+            <DimensionStateLozenge key={d.dimension} dimension={d.dimension} label={d.label} state={d.state} />
+          ))}
+        </Inline>
+      </Stack>
+
       {question ? (
         <Box xcss={styles.card}>
-          <Stack space="space.150">
-            <Inline space="space.075" alignBlock="center" shouldWrap>
-              <Lozenge appearance="information">
-                Question {session.progress.currentIndex + 1} of {session.progress.total}
-              </Lozenge>
-              <Lozenge appearance="default">
-                {session.dimensions.find((d) => d.dimension === question.dimension)?.label ?? question.dimension}
-              </Lozenge>
-              {session.mode === "structural" && <Lozenge appearance="warning">Structural check</Lozenge>}
-              {question.source === "template" && (
-                <Muted>
-                  {llmEnabled
-                    ? "Template question (LLM fallback)"
-                    : "Deterministic template question (Forge LLM off)"}
-                </Muted>
-              )}
-            </Inline>
-
-            <Heading as="h3" size="medium">{question.text}</Heading>
+          <Stack space="space.200">
+            <Stack space="space.100">
+              <Inline space="space.075" alignBlock="center" shouldWrap>
+                <Lozenge appearance="information">
+                  Question {progress.currentIndex + 1} of {progress.total}
+                </Lozenge>
+                <Lozenge appearance="default">{dimensionLabel}</Lozenge>
+                {session.mode === "structural" && <Lozenge appearance="warning">Structural check</Lozenge>}
+              </Inline>
+              <Heading as="h3" size="medium">{question.text}</Heading>
+            </Stack>
 
             {question.citations?.length > 0 && (
               <Box xcss={styles.subtle}>
                 <Stack space="space.075">
-                  <Text size="small" weight="semibold">Evidence behind this question</Text>
+                  <Text size="small" weight="semibold">Evidence from your history</Text>
                   <CitationList citations={question.citations} />
                 </Stack>
               </Box>
@@ -227,21 +394,20 @@ function ChallengeView({ session, answer, setAnswer, onSubmit, onSkip, onNext, b
 
             {session.mode === "structural" && question.citations?.length === 0 && (
               <Muted>
-                Insufficient comparable history: this is a structural check, not a historical failure
-                rate.
+                Structural check — not enough comparable history for a historical failure rate.
               </Muted>
             )}
 
+            {verdict && verdict.verdict === "accepted" && (
+              <SectionMessage appearance="success" title="Accepted">
+                <Text>{verdict.reason}</Text>
+              </SectionMessage>
+            )}
             {notAccepted && (
               <SectionMessage
                 appearance="warning"
                 title={verdict.verdict === "unanswered" ? "Unanswered — stays flagged" : "Vague — not accepted"}
               >
-                <Text>{verdict.reason}</Text>
-              </SectionMessage>
-            )}
-            {verdict && verdict.verdict === "accepted" && (
-              <SectionMessage appearance="success" title="Accepted">
                 <Text>{verdict.reason}</Text>
               </SectionMessage>
             )}
@@ -251,14 +417,14 @@ function ChallengeView({ session, answer, setAnswer, onSubmit, onSkip, onNext, b
               <TextArea
                 value={answer}
                 onChange={(event) => setAnswer(event?.target?.value ?? "")}
-                placeholder="Name a specific owner, a concrete future date, or a named mechanism (ticket key, page, feature flag, runbook, test suite). Vague intent is not accepted."
-                minimumRows={4}
+                placeholder="Name a verified owner, a concrete future date, or a named mechanism (ticket key, page, runbook, feature flag, test suite)."
+                minimumRows={5}
                 maxLength={6000}
                 isDisabled={Boolean(busy)}
               />
               <Muted>
-                Accepted only with a verified person, a concrete date that is not in the past, or a
-                named mechanism. A longer answer never scores higher.
+                Accepted only with a verified person, a concrete date not in the past, or a named
+                mechanism. Longer answers never score higher.
               </Muted>
             </Stack>
 
@@ -285,34 +451,25 @@ function ChallengeView({ session, answer, setAnswer, onSubmit, onSkip, onNext, b
           </Inline>
         </Box>
       )}
-
-      <Inline space="space.075" alignBlock="center" shouldWrap>
-        <Muted>Epic: {session.epic?.title ?? session.epicKey}</Muted>
-        {epicUrl && (
-          <Link href={epicUrl} openNewTab>
-            Open {session.epicKey} in Jira
-          </Link>
-        )}
-      </Inline>
     </Stack>
   );
 }
 
-function RiskReviewCard({ risk, review, tier, onEdit, onDismiss, onRestore, busy }) {
-  const decision = review?.decision ?? "approved";
-  const dismissed = decision === "dismissed";
-  const summary = review?.summary || risk.title;
-  const description = review?.description || risk.detail;
+function RiskReviewCard({ card, onEdit, onDismiss, onRestore, busy }) {
+  const { risk, dismissed, summary, description, assignee, dismissalReason, label, tier } = card;
   return (
     <Box xcss={styles.subtle}>
       <Stack space="space.100">
-        <Inline space="space.075" alignBlock="center" shouldWrap>
-          <Lozenge appearance={risk.basis === "precedent" ? "information" : "default"}>
-            {risk.basis === "precedent"
-              ? `Precedent · ${formatPct(risk.rate)} of ${risk.nEvaluable} comparable epics`
-              : "Structural · no precedent"}
-          </Lozenge>
-          <TierBadge tier={tier ?? risk.tier} />
+        <Inline spread="space-between" alignBlock="center" shouldWrap>
+          <Inline space="space.075" alignBlock="center" shouldWrap>
+            <Text weight="semibold">{label}</Text>
+            <Lozenge appearance={risk.basis === "precedent" ? "information" : "default"}>
+              {risk.basis === "precedent"
+                ? `Precedent · ${formatPct(risk.rate)} of ${risk.nEvaluable}`
+                : "Structural"}
+            </Lozenge>
+            <TierBadge tier={tier} />
+          </Inline>
           <Lozenge appearance={dismissed ? "removed" : "success"}>
             {dismissed ? "Dismissed" : "Approved"}
           </Lozenge>
@@ -322,14 +479,14 @@ function RiskReviewCard({ risk, review, tier, onEdit, onDismiss, onRestore, busy
         {risk.basis === "precedent" && (
           <Muted>
             {risk.nHits ?? 0} hit{(risk.nHits ?? 0) === 1 ? "" : "s"}, {risk.nMisses ?? 0} miss
-            {(risk.nMisses ?? 0) === 1 ? "" : "es"}, {risk.nUnknown ?? 0} unknown. Unknown is never
+            {(risk.nMisses ?? 0) === 1 ? "es" : ""}, {risk.nUnknown ?? 0} unknown. Unknown is never
             counted as a hit.
           </Muted>
         )}
         {risk.citations?.length > 0 && (
-          <Box xcss={styles.card}>
+          <Box xcss={styles.inset}>
             <Stack space="space.050">
-              <Text size="small" weight="semibold">Evidence</Text>
+              <Text size="small" weight="semibold">Historical evidence</Text>
               <CitationList citations={risk.citations} />
             </Stack>
           </Box>
@@ -344,10 +501,8 @@ function RiskReviewCard({ risk, review, tier, onEdit, onDismiss, onRestore, busy
             ))}
           </Stack>
         )}
-        {review?.assignee?.displayName && (
-          <Muted>Proposed owner: {review.assignee.displayName}</Muted>
-        )}
-        {dismissed && <Muted>Dismissal reason: {review.dismissalReason}</Muted>}
+        {assignee?.displayName && <Muted>Proposed owner: {assignee.displayName}</Muted>}
+        {dismissed && <Muted>Reason: {dismissalReason}</Muted>}
         <Inline space="space.075">
           <Button appearance="subtle" onClick={onEdit} isDisabled={Boolean(busy)}>
             Edit
@@ -367,7 +522,7 @@ function RiskReviewCard({ risk, review, tier, onEdit, onDismiss, onRestore, busy
   );
 }
 
-function ReviewView({
+function ReviewWorkspace({
   session,
   spaces,
   spacesError,
@@ -380,98 +535,86 @@ function ReviewView({
   onDismissRisk,
   busy,
 }) {
-  const risks = session.risks ?? [];
-  const approvedCount = risks.filter(
-    (r) => (session.review?.[r.type]?.decision ?? "approved") === "approved",
-  ).length;
-  const dismissedCount = risks.filter((r) => session.review?.[r.type]?.decision === "dismissed").length;
+  const model = deriveRiskReview(session);
   const options = (spaces ?? []).map((s) => ({
     label: s.key ? `${s.name} (${s.key})` : s.name,
     value: s.id,
   }));
   const selected = options.find((o) => o.value === spaceId) ?? null;
+
   return (
-    <Stack space="space.150">
+    <Stack space="space.200">
+      <WorkspaceTop session={session} activeStep={2} />
+
       <Box xcss={styles.card}>
-        <Stack space="space.100">
-          <Inline spread="space-between" alignBlock="center" shouldWrap>
-            <Heading as="h3" size="small">Readiness summary</Heading>
-            <Lozenge appearance={session.evidence.mode === "precedent" ? "information" : "warning"}>
-              {session.evidence.mode === "precedent"
-                ? "Precedent-based"
-                : "Structural only: insufficient precedent"}
-            </Lozenge>
+        <Stack space="space.150">
+          <SectionHeader
+            title="Readiness"
+            subtitle={`${model.acceptedDimensions} of ${model.dimensionCount} dimensions accepted`}
+            action={
+              <Lozenge appearance={model.mode === "precedent" ? "information" : "warning"}>
+                {model.modeLabel}
+              </Lozenge>
+            }
+          />
+          <Inline space="space.050" shouldWrap>
+            {session.dimensions.map((d) => (
+              <DimensionStateLozenge key={d.dimension} dimension={d.dimension} label={d.label} state={d.state} />
+            ))}
           </Inline>
-          <Muted>
-            {session.evidence.sourceLabel} · {session.evidence.history.shortlistCount ?? 0} comparable
-            closed epic{session.evidence.history.shortlistCount === 1 ? "" : "s"} ·{" "}
-            {session.evidence.history.totalClosed ?? 0} closed epics in history
-          </Muted>
-          {session.graphContext && (
-            <Muted>
-              Connected context verified via Teamwork Graph: {session.graphContext.issueType ?? "issue"}
-              {session.graphContext.status ? ` · ${session.graphContext.status}` : ""}
-              {session.graphContext.assignee ? ` · assignee ${session.graphContext.assignee}` : ""}
-            </Muted>
-          )}
-          {session.dimensions.map((d) => {
-            const v = session.verdicts?.[d.dimension] ?? null;
-            return (
-              <Inline key={d.dimension} space="space.100" alignBlock="center" shouldWrap>
-                <Lozenge appearance={d.state === "accepted" ? "success" : d.state === "unanswered" ? "danger" : "warning"}>
-                  {d.state === "accepted" ? "1/1" : "0/1"}
-                </Lozenge>
-                <Text weight="semibold">{d.label}</Text>
-                <VerdictBadge verdict={v?.verdict} />
-                <Muted>{v?.reason ?? "Not answered."}</Muted>
-              </Inline>
-            );
-          })}
+          <Stack space="space.075">
+            <Text size="small" weight="semibold">
+              Unresolved concerns ({model.openItems.length})
+            </Text>
+            {model.openItems.length === 0 ? (
+              <Muted>All five dimensions accepted.</Muted>
+            ) : (
+              model.openItems.map((item) => (
+                <Inline key={item.dimension} space="space.075" alignBlock="center" shouldWrap>
+                  <VerdictBadge verdict={item.verdict} />
+                  <Text size="small" weight="semibold">{item.label}</Text>
+                  <Muted>{item.reason ?? "Not answered."}</Muted>
+                </Inline>
+              ))
+            )}
+          </Stack>
         </Stack>
       </Box>
 
       <Box xcss={styles.card}>
         <Stack space="space.150">
-          <Stack space="space.050">
-            <Heading as="h3" size="small">Review proposed risks ({risks.length})</Heading>
-            <Muted>
-              Approve, edit, or dismiss each risk. Dismissing requires a reason. Only approved risks
-              become Jira issues; everything is recorded in the Confluence brief.
-            </Muted>
-          </Stack>
-          {risks.map((risk) => (
-            <RiskReviewCard
-              key={risk.type}
-              risk={risk}
-              review={session.review?.[risk.type]}
-              tier={session.tierByType?.[risk.type]}
-              onEdit={() => onEditRisk(risk)}
-              onDismiss={() => onDismissRisk(risk)}
-              onRestore={() => onSaveReview(risk.type, { decision: "approved" })}
-              busy={busy}
-            />
-          ))}
-          {risks.length === 0 && (
+          <SectionHeader
+            title={`Proposed risks (${model.riskCount})`}
+            subtitle="Approve, edit, or dismiss each risk. Only approved risks become Jira issues."
+          />
+          {model.risks.length === 0 ? (
             <SectionMessage appearance="information" title="No risks were flagged">
               <Text>
-                None of the five dimensions crossed the flag threshold for this epic. You can still
-                write the brief; it will record the review and any open items.
+                None of the five dimensions crossed the flag threshold. You can still create the
+                brief; it will record the review and any open items.
               </Text>
             </SectionMessage>
+          ) : (
+            model.risks.map((card) => (
+              <RiskReviewCard
+                key={card.risk.type}
+                card={card}
+                onEdit={() => onEditRisk(card.risk)}
+                onDismiss={() => onDismissRisk(card.risk)}
+                onRestore={() => onSaveReview(card.risk.type, { decision: "approved" })}
+                busy={busy}
+              />
+            ))
           )}
         </Stack>
       </Box>
 
       <Box xcss={styles.card}>
         <Stack space="space.150">
-          <Stack space="space.050">
-            <Heading as="h3" size="small">Confirm and create</Heading>
-            <Text>
-              Confirming writes the readiness brief to Confluence and creates{" "}
-              {approvedCount} risk issue{approvedCount === 1 ? "" : "s"} in {session.projectKey}.
-              Nothing is created until you click confirm.
-            </Text>
-          </Stack>
+          <SectionHeader
+            title="Confirm and create"
+            subtitle={`Creates 1 Confluence readiness brief and ${model.approvedCount} Jira risk issue${model.approvedCount === 1 ? "" : "s"} in ${session.projectKey}.`}
+          />
           {spacesLoading && (
             <Inline space="space.100" alignBlock="center">
               <Spinner size="small" />
@@ -485,7 +628,7 @@ function ReviewView({
           )}
           {!spacesLoading && !spacesError && options.length > 0 && (
             <Stack space="space.050">
-              <Text weight="semibold">Confluence space for the readiness brief</Text>
+              <Text size="small" weight="semibold">Confluence space for the readiness brief</Text>
               <Select
                 options={options}
                 value={selected}
@@ -498,8 +641,8 @@ function ReviewView({
           {!spacesLoading && !spacesError && options.length === 0 && (
             <SectionMessage appearance="warning" title="No Confluence spaces found">
               <Text>
-                Premortem could not see any Confluence spaces. Check that the app has permission to
-                read Confluence spaces, then reopen this panel.
+                Check that Confluence is installed on this site and that you have access to at least
+                one space, then reopen this panel.
               </Text>
             </SectionMessage>
           )}
@@ -512,7 +655,7 @@ function ReviewView({
               {busy ? "Creating…" : "Confirm & create"}
             </Button>
             <Muted>
-              {approvedCount} approved · {dismissedCount} dismissed
+              {model.approvedCount} approved · {model.dismissedCount} dismissed · nothing is written before you confirm.
             </Muted>
           </Inline>
         </Stack>
@@ -521,112 +664,7 @@ function ReviewView({
   );
 }
 
-function TrackingView({ session, origin, onCheckCalibration, busy, issueKey }) {
-  const confirm = session.confirm;
-  const pageUrl = briefPageUrl(confirm, origin);
-  const predictions = session.predictions ?? [];
-  const gradedCount = predictions.filter((p) => p.outcome).length;
-  const createdIssues = confirm?.createdIssues ?? [];
-  return (
-    <Stack space="space.150">
-      <SectionMessage appearance="success" title="Readiness brief created">
-        <Stack space="space.075">
-          {pageUrl && (
-            <Text>
-              Confluence brief:{" "}
-              <Link href={pageUrl} openNewTab>
-                Open readiness brief
-              </Link>
-            </Text>
-          )}
-          {createdIssues.length > 0 && <Text>Created risk issues:</Text>}
-          {createdIssues.length > 0 && (
-            <Inline space="space.100" shouldWrap>
-              {createdIssues.map((issue) =>
-                issue.url ? (
-                  <Link key={issue.key} href={issue.url} openNewTab>
-                    {issue.key}
-                  </Link>
-                ) : (
-                  <Text key={issue.key}>{issue.key}</Text>
-                ),
-              )}
-            </Inline>
-          )}
-          {createdIssues.length === 0 && (
-            <Text>No Jira risk issues were approved; the brief records the review.</Text>
-          )}
-        </Stack>
-      </SectionMessage>
-
-      <Box xcss={styles.card}>
-        <Stack space="space.100">
-          <Inline spread="space-between" alignBlock="center" shouldWrap>
-            <Heading as="h3" size="small">Tracked predictions</Heading>
-            <Lozenge appearance={gradedCount === predictions.length && predictions.length > 0 ? "success" : "inprogress"}>
-              {gradedCount} of {predictions.length} graded
-            </Lozenge>
-          </Inline>
-          <Muted>
-            Premortem grades each prediction hit, miss, or unknown using the same deterministic
-            outcome signals as the backtest. Unknown is never counted as a hit. Pending rows are
-            graded when the epic closes or the post-release window elapses.
-          </Muted>
-          {predictions.map((p) => (
-            <Box key={p.riskType} xcss={styles.subtle}>
-              <Stack space="space.050">
-                <Inline space="space.075" alignBlock="center" shouldWrap>
-                  <OutcomeBadge outcome={p.outcome} pendingReason={p.pendingReason} />
-                  <Text weight="semibold">{p.title ?? p.riskType}</Text>
-                  <Lozenge appearance={p.basis === "precedent" ? "information" : "default"}>
-                    {p.basis === "precedent"
-                      ? `Precedent · ${formatPct(p.rate)} of ${p.nEvaluable}`
-                      : "Structural"}
-                  </Lozenge>
-                </Inline>
-                <Text size="small">{p.detail}</Text>
-                {p.outcome ? (
-                  <Text size="small">
-                    {p.outcome === "unknown"
-                      ? "Unknown — not counted as a hit. "
-                      : p.outcome === "hit"
-                        ? "Prediction came true. "
-                        : "Prediction did not come true. "}
-                    {p.outcomeReason ?? ""}
-                  </Text>
-                ) : (
-                  <Muted>{p.pendingReason ?? "Waiting for the epic to close."}</Muted>
-                )}
-              </Stack>
-            </Box>
-          ))}
-          {predictions.length === 0 && (
-            <Text>No predictions were stored for this epic, so there is nothing to calibrate yet.</Text>
-          )}
-          {predictions.length > 0 && gradedCount < predictions.length && (
-            <Inline space="space.100" alignBlock="center" shouldWrap>
-              <Button appearance="subtle" onClick={onCheckCalibration} isDisabled={Boolean(busy)}>
-                {busy ? "Checking…" : "Check calibration now"}
-              </Button>
-              <Muted>
-                Calibration also runs hourly and whenever the epic is updated. Unknown counts stay
-                visible and are excluded from the hit rate.
-              </Muted>
-            </Inline>
-          )}
-          {predictions.length > 0 && gradedCount === predictions.length && (
-            <Text size="small">
-              All predictions are graded. The project&apos;s Premortem track record page accumulates
-              outcomes across epics and compares hit rates with base rates.
-            </Text>
-          )}
-        </Stack>
-      </Box>
-    </Stack>
-  );
-}
-
-function EditRiskModal({ risk, review, onClose, onSave }) {
+function EditRiskPanel({ risk, review, onBack, onSave }) {
   const [summary, setSummary] = useState(review?.summary || risk.title);
   const [description, setDescription] = useState(review?.description || risk.detail);
   const [query, setQuery] = useState("");
@@ -635,6 +673,7 @@ function EditRiskModal({ risk, review, onClose, onSave }) {
   const [assignee, setAssignee] = useState(review?.assignee ?? null);
   const [searchError, setSearchError] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(null);
 
   const search = async () => {
     const term = query.trim();
@@ -655,8 +694,12 @@ function EditRiskModal({ risk, review, onClose, onSave }) {
 
   const save = async () => {
     setSaving(true);
+    setSaveError(null);
     try {
-      await onSave({ summary, description, assignee });
+      const ok = await onSave({ summary, description, assignee });
+      if (ok === false) setSaveError("Could not save these changes. Try again.");
+    } catch (err) {
+      setSaveError(err?.message ?? String(err));
     } finally {
       setSaving(false);
     }
@@ -669,118 +712,149 @@ function EditRiskModal({ risk, review, onClose, onSave }) {
   const selectedUser = userOptions.find((o) => o.value === assignee?.accountId) ?? null;
 
   return (
-    <Modal title={`Edit risk: ${risk.type}`} onClose={onClose} width="medium">
-      <Stack space="space.150">
-        <Stack space="space.050">
-          <Text weight="semibold">Risk summary</Text>
-          <Textfield
-            value={summary}
-            onChange={(event) => setSummary(event?.target?.value ?? "")}
-            maxLength={200}
-            width="100%"
-          />
-        </Stack>
-        <Stack space="space.050">
-          <Text weight="semibold">Risk description</Text>
-          <TextArea
-            value={description}
-            onChange={(event) => setDescription(event?.target?.value ?? "")}
-            minimumRows={5}
-            maxLength={2000}
-          />
-        </Stack>
-        <Stack space="space.050">
-          <Text weight="semibold">Owner (optional)</Text>
-          {assignee ? (
-            <Inline space="space.100" alignBlock="center">
-              <Lozenge appearance="information">Owner: {assignee.displayName}</Lozenge>
-              <Button appearance="subtle" onClick={() => setAssignee(null)}>
-                Clear owner
-              </Button>
-            </Inline>
-          ) : (
-            <Muted>No owner assigned to the risk issue.</Muted>
-          )}
-          <Inline space="space.100" alignBlock="center">
+    <Stack space="space.200">
+      <Inline space="space.075" alignBlock="center">
+        <Button appearance="subtle" onClick={onBack} isDisabled={saving}>
+          ← Back to review
+        </Button>
+      </Inline>
+      <Stack space="space.050">
+        <Heading as="h3" size="medium">Edit risk · {labelForDimension(risk.type)}</Heading>
+        <Muted>Changes appear in the Confluence brief and the Jira risk issue created on confirmation.</Muted>
+      </Stack>
+      {saveError && <ErrorBanner message={saveError} />}
+      <Box xcss={styles.card}>
+        <Stack space="space.150">
+          <Stack space="space.050">
+            <Text weight="semibold">Risk summary</Text>
             <Textfield
-              placeholder="Search Jira users by name or email"
-              value={query}
-              onChange={(event) => setQuery(event?.target?.value ?? "")}
-              isDisabled={searching}
+              value={summary}
+              onChange={(event) => setSummary(event?.target?.value ?? "")}
+              maxLength={200}
               width="100%"
             />
-            <Button appearance="subtle" onClick={search} isDisabled={searching || !query.trim()}>
-              {searching ? "Searching…" : "Search"}
+          </Stack>
+          <Stack space="space.050">
+            <Text weight="semibold">Risk description</Text>
+            <TextArea
+              value={description}
+              onChange={(event) => setDescription(event?.target?.value ?? "")}
+              minimumRows={5}
+              maxLength={2000}
+            />
+          </Stack>
+          <Stack space="space.050">
+            <Text weight="semibold">Owner (optional)</Text>
+            {assignee ? (
+              <Inline space="space.100" alignBlock="center">
+                <Lozenge appearance="information">Owner: {assignee.displayName}</Lozenge>
+                <Button appearance="subtle" onClick={() => setAssignee(null)} isDisabled={saving}>
+                  Clear owner
+                </Button>
+              </Inline>
+            ) : (
+              <Muted>No owner assigned to the risk issue.</Muted>
+            )}
+            <Inline space="space.100" alignBlock="center">
+              <Textfield
+                placeholder="Search Jira users by name or email"
+                value={query}
+                onChange={(event) => setQuery(event?.target?.value ?? "")}
+                isDisabled={searching || saving}
+                width="100%"
+              />
+              <Button appearance="subtle" onClick={search} isDisabled={searching || !query.trim() || saving}>
+                {searching ? "Searching…" : "Search"}
+              </Button>
+            </Inline>
+            {searchError && <Muted>{searchError}</Muted>}
+            {userOptions.length > 0 && (
+              <Select
+                options={userOptions}
+                value={selectedUser}
+                onChange={(option) => {
+                  const user = users.find((u) => u.accountId === option?.value);
+                  if (user) setAssignee({ accountId: user.accountId, displayName: user.displayName });
+                }}
+                placeholder="Choose an owner"
+              />
+            )}
+          </Stack>
+          <Inline space="space.100">
+            <Button
+              appearance="primary"
+              onClick={save}
+              isDisabled={saving || !summary.trim() || !description.trim()}
+            >
+              {saving ? "Saving…" : "Save changes"}
+            </Button>
+            <Button appearance="subtle" onClick={onBack} isDisabled={saving}>
+              Cancel
             </Button>
           </Inline>
-          {searchError && <Muted>{searchError}</Muted>}
-          {userOptions.length > 0 && (
-            <Select
-              options={userOptions}
-              value={selectedUser}
-              onChange={(option) => {
-                const user = users.find((u) => u.accountId === option?.value);
-                if (user) setAssignee({ accountId: user.accountId, displayName: user.displayName });
-              }}
-              placeholder="Choose an owner"
-            />
-          )}
         </Stack>
-        <Inline space="space.100">
-          <Button
-            appearance="primary"
-            onClick={save}
-            isDisabled={saving || !summary.trim() || !description.trim()}
-          >
-            {saving ? "Saving…" : "Save changes"}
-          </Button>
-          <Button appearance="subtle" onClick={onClose} isDisabled={saving}>
-            Cancel
-          </Button>
-        </Inline>
-      </Stack>
-    </Modal>
+      </Box>
+    </Stack>
   );
 }
 
-function DismissRiskModal({ risk, onClose, onDismiss }) {
+function DismissRiskPanel({ risk, onBack, onDismiss }) {
   const [reason, setReason] = useState("");
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(null);
+
   const submit = async () => {
     setSaving(true);
+    setSaveError(null);
     try {
-      await onDismiss(reason);
+      const ok = await onDismiss(reason);
+      if (ok === false) setSaveError("Could not dismiss this risk. Try again.");
+    } catch (err) {
+      setSaveError(err?.message ?? String(err));
     } finally {
       setSaving(false);
     }
   };
+
   return (
-    <Modal title={`Dismiss risk: ${risk.type}`} onClose={onClose} width="small">
-      <Stack space="space.150">
+    <Stack space="space.200">
+      <Inline space="space.075" alignBlock="center">
+        <Button appearance="subtle" onClick={onBack} isDisabled={saving}>
+          ← Back to review
+        </Button>
+      </Inline>
+      <Stack space="space.050">
+        <Heading as="h3" size="medium">Dismiss risk · {labelForDimension(risk.type)}</Heading>
         <Text>
-          Dismissing keeps this risk in the brief as a dismissed item with your reason. It will not
-          create a Jira issue. It is still tracked for calibration.
+          Dismissed risks stay in the brief with your reason and do not create a Jira issue. They are
+          still tracked for calibration.
         </Text>
-        <Stack space="space.050">
-          <Text weight="semibold">Reason for dismissing</Text>
-          <TextArea
-            value={reason}
-            onChange={(event) => setReason(event?.target?.value ?? "")}
-            placeholder="Why is this risk not relevant or already handled?"
-            minimumRows={3}
-            maxLength={500}
-          />
-        </Stack>
-        <Inline space="space.100">
-          <Button appearance="primary" onClick={submit} isDisabled={saving || !reason.trim()}>
-            {saving ? "Dismissing…" : "Dismiss risk"}
-          </Button>
-          <Button appearance="subtle" onClick={onClose} isDisabled={saving}>
-            Cancel
-          </Button>
-        </Inline>
       </Stack>
-    </Modal>
+      {saveError && <ErrorBanner message={saveError} />}
+      <Box xcss={styles.card}>
+        <Stack space="space.150">
+          <Stack space="space.050">
+            <Text weight="semibold">Reason for dismissing</Text>
+            <TextArea
+              value={reason}
+              onChange={(event) => setReason(event?.target?.value ?? "")}
+              placeholder="Why is this risk not relevant or already handled?"
+              minimumRows={4}
+              maxLength={500}
+              isDisabled={saving}
+            />
+          </Stack>
+          <Inline space="space.100">
+            <Button appearance="primary" onClick={submit} isDisabled={saving || !reason.trim()}>
+              {saving ? "Dismissing…" : "Dismiss risk"}
+            </Button>
+            <Button appearance="subtle" onClick={onBack} isDisabled={saving}>
+              Cancel
+            </Button>
+          </Inline>
+        </Stack>
+      </Box>
+    </Stack>
   );
 }
 
@@ -814,8 +888,10 @@ export default function IssuePanelApp() {
   const [spaceId, setSpaceId] = useState("");
   const [editRisk, setEditRisk] = useState(null);
   const [dismissRisk, setDismissRisk] = useState(null);
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
 
   const session = state?.session ?? null;
+  const summary = derivePanelSummary(state);
 
   const load = useCallback(async () => {
     if (!issueKey) {
@@ -845,6 +921,12 @@ export default function IssuePanelApp() {
     setError(null);
   }, [questionId]);
 
+  const closeWorkspace = useCallback(() => {
+    setWorkspaceOpen(false);
+    setEditRisk(null);
+    setDismissRisk(null);
+  }, []);
+
   const run = useCallback(async (label, fn) => {
     setBusy(label);
     setError(null);
@@ -860,10 +942,13 @@ export default function IssuePanelApp() {
   }, []);
 
   const challenge = async () => {
-    const res = await run("Reading the epic, its children and linked evidence…", () =>
+    const res = await run("Reading the epic and its evidence…", () =>
       invokeSafe("challengeEpic", { epicKey: issueKey }),
     );
-    if (res) setState(res);
+    if (res) {
+      setState(res);
+      if (res.session?.status === "in_challenge") setWorkspaceOpen(true);
+    }
   };
 
   const toggleLlm = async (enabled) => {
@@ -876,8 +961,8 @@ export default function IssuePanelApp() {
       );
       setNotice(
         res.llmEnabled
-          ? "Forge LLM enabled for this installation. New questions and Judge passes will use it; existing questions are unchanged."
-          : "Forge LLM disabled. Question generation and the Judge now use deterministic rules only.",
+          ? "Forge LLM enabled. New questions and Judge passes will use it when available."
+          : "Forge LLM disabled. Deterministic templates and the deterministic Judge are used.",
       );
     }
   };
@@ -925,11 +1010,14 @@ export default function IssuePanelApp() {
       setError("Choose a Confluence space for the readiness brief first.");
       return;
     }
-    const res = await run("Writing the Confluence brief and creating Jira risk issues…", () =>
+    const res = await run("Creating the Confluence brief and Jira risk issues…", () =>
       invokeSafe("confirmReview", { epicKey: issueKey, spaceId }),
     );
     if (res) {
       setState(res);
+      setWorkspaceOpen(false);
+      setEditRisk(null);
+      setDismissRisk(null);
       setNotice("Readiness brief and risk issues created.");
     }
   };
@@ -981,137 +1069,119 @@ export default function IssuePanelApp() {
     };
   }, [needsSpaces]);
 
-  if (loading) {
-    return (
-      <Box xcss={styles.card}>
-        <Inline space="space.100" alignBlock="center">
-          <Spinner size="small" label="Loading Premortem" />
-          <Text>Loading Premortem…</Text>
-        </Inline>
-      </Box>
-    );
-  }
+  const showWorkspace =
+    workspaceOpen &&
+    session &&
+    (session.status === "in_challenge" || (session.status === "briefed" && !session.confirm?.completed));
+
+  const workspaceTitle = editRisk
+    ? `Edit risk · ${labelForDimension(editRisk.type)}`
+    : dismissRisk
+      ? `Dismiss risk · ${labelForDimension(dismissRisk.type)}`
+      : session?.status === "in_challenge"
+        ? `Premortem challenge · ${issueKey}`
+        : `Review risks · ${issueKey}`;
 
   return (
     <Stack space="space.150">
-      <Inline spread="space-between" alignBlock="center" shouldWrap>
-        <Stack space="space.025">
-          <Heading as="h2" size="small">Premortem</Heading>
-          <Muted>Catch repeat failures before they ship</Muted>
-        </Stack>
-        {session && (
-          <Inline space="space.050" shouldWrap>
-            <Lozenge appearance={session.mode === "precedent" ? "information" : "warning"}>
-              {session.mode === "precedent" ? "Precedent-based" : "Structural only"}
-            </Lozenge>
-            <Lozenge appearance="default">Live</Lozenge>
-            <Lozenge appearance="new">
-              {session.status === "in_challenge"
-                ? "Interview"
-                : session.status === "briefed"
-                  ? "Review"
-                  : session.status === "tracking"
-                    ? "Tracking"
-                    : "Graded"}
-            </Lozenge>
-          </Inline>
-        )}
-      </Inline>
-
-      <StageFlow session={session} />
+      <PanelHeader
+        title="Premortem"
+        subtitle="Epic risk review"
+        statusLabel={summary?.statusLabel}
+        statusAppearance={summary?.statusAppearance ?? "default"}
+        modeLabel={summary?.modeLabel}
+      />
 
       <ErrorBanner message={error} />
-      {notice && (
-        <SectionMessage appearance="success" title="Done">
-          <Text>{notice}</Text>
-        </SectionMessage>
-      )}
+      <Notice message={notice} />
       {busy && <Working label={busy} />}
 
-      {!state && !error && (
-        <Box xcss={styles.card}>
-          <Inline space="space.100" alignBlock="center">
-            <Spinner size="small" />
-            <Text>Loading Premortem…</Text>
-          </Inline>
-        </Box>
-      )}
+      {loading && !state && <LoadingCard />}
 
-      {state && !session && (
-        <Onboarding
-          issueType={issueType}
+      {state && summary?.phase === "not_challenged" && (
+        <OnboardingPanel
           state={state}
+          summary={summary}
+          issueType={issueType}
           onChallenge={challenge}
           busy={busy}
-          llmEnabled={state.settings?.llmEnabled === true}
           onToggleLlm={toggleLlm}
         />
       )}
 
-      {session && session.status === "in_challenge" && (
-        <ChallengeView
-          session={session}
-          answer={answer}
-          setAnswer={setAnswer}
-          onSubmit={submit}
-          onSkip={skip}
-          onNext={next}
-          busy={busy}
-          origin={origin}
-          llmEnabled={state.settings?.llmEnabled === true}
-        />
+      {state && summary?.phase === "interview" && session && (
+        <InterviewPanel session={session} summary={summary} onOpen={() => setWorkspaceOpen(true)} busy={busy} />
       )}
 
-      {session && session.status === "briefed" && !session.confirm?.completed && (
-        <ReviewView
-          session={session}
-          spaces={spaces}
-          spacesError={spacesError}
-          spacesLoading={spacesLoading}
-          spaceId={spaceId}
-          setSpaceId={setSpaceId}
-          onSaveReview={saveReview}
-          onConfirm={confirm}
-          onEditRisk={setEditRisk}
-          onDismissRisk={setDismissRisk}
-          busy={busy}
-        />
+      {state && summary?.phase === "review" && session && (
+        <ReviewPanel summary={summary} onOpen={() => setWorkspaceOpen(true)} busy={busy} />
       )}
 
-      {session && (session.status === "tracking" || session.status === "graded") && (
-        <TrackingView
+      {state && (summary?.phase === "tracking" || summary?.phase === "graded") && session && (
+        <TrackingPanel
           session={session}
+          summary={summary}
           origin={origin}
           onCheckCalibration={checkCalibration}
           busy={busy}
-          issueKey={issueKey}
         />
       )}
 
       <ModalTransition>
-        {editRisk && session && (
-          <EditRiskModal
-            risk={editRisk}
-            review={session.review?.[editRisk.type]}
-            onClose={() => setEditRisk(null)}
-            onSave={async (patch) => {
-              const ok = await saveReview(editRisk.type, patch);
-              if (ok) setEditRisk(null);
-            }}
-          />
-        )}
-        {dismissRisk && (
-          <DismissRiskModal
-            risk={dismissRisk}
-            onClose={() => setDismissRisk(null)}
-            onDismiss={async (reason) => {
-              const ok = await saveReview(dismissRisk.type, {
-                decision: "dismissed",
-                dismissalReason: reason,
-              });
-              if (ok) setDismissRisk(null);
-            }}
-          />
+        {showWorkspace && (
+          <Modal title={workspaceTitle} width="fullscreen" onClose={closeWorkspace}>
+            <Stack space="space.200">
+              {editRisk ? (
+                <EditRiskPanel
+                  risk={editRisk}
+                  review={session.review?.[editRisk.type]}
+                  onBack={() => setEditRisk(null)}
+                  onSave={async (patch) => {
+                    const ok = await saveReview(editRisk.type, patch);
+                    if (ok) setEditRisk(null);
+                    return ok;
+                  }}
+                />
+              ) : dismissRisk ? (
+                <DismissRiskPanel
+                  risk={dismissRisk}
+                  onBack={() => setDismissRisk(null)}
+                  onDismiss={async (reason) => {
+                    const ok = await saveReview(dismissRisk.type, {
+                      decision: "dismissed",
+                      dismissalReason: reason,
+                    });
+                    if (ok) setDismissRisk(null);
+                    return ok;
+                  }}
+                />
+              ) : session.status === "in_challenge" ? (
+                <InterviewWorkspace
+                  session={session}
+                  answer={answer}
+                  setAnswer={setAnswer}
+                  onSubmit={submit}
+                  onSkip={skip}
+                  onNext={next}
+                  busy={busy}
+                />
+              ) : (
+                <ReviewWorkspace
+                  session={session}
+                  spaces={spaces}
+                  spacesError={spacesError}
+                  spacesLoading={spacesLoading}
+                  spaceId={spaceId}
+                  setSpaceId={setSpaceId}
+                  onSaveReview={saveReview}
+                  onConfirm={confirm}
+                  onEditRisk={setEditRisk}
+                  onDismissRisk={setDismissRisk}
+                  busy={busy}
+                />
+              )}
+            </Stack>
+          </Modal>
         )}
       </ModalTransition>
     </Stack>

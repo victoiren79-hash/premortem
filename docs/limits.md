@@ -6,7 +6,7 @@ This file lists what Premortem does not do, where its numbers come from, and wha
 
 Verified locally (this repository, December 2026):
 
-- TypeScript core typecheck and **152 automated tests** across 13 files (106 core engine/signals/Judge/question guard/brief/calibration/backtest tests, and 46 Forge service-flow tests with in-memory fakes for KVS, Jira, Confluence, LLM and Teamwork Graph).
+- TypeScript core typecheck and **163 automated tests** across 14 files (106 core engine/signals/Judge/question guard/brief/calibration/backtest tests, 46 Forge service-flow tests with in-memory fakes for KVS, Jira, Confluence, LLM and Teamwork Graph, and 11 pure UI view-model tests).
 - Time-forward replay backtest over real Apache Jira data: 145 closed epics replayed; results in `data/backtest.json` and `docs/backtest-report.md`.
 - Judge evaluation: 55 hand-labeled answers (100% agreement), 5/5 long-but-empty gaming cases rejected, 6/6 LLM-safety fixtures (`docs/judge-eval.md`).
 - Manifest schema validation and `forge lint` (0 errors; one future-dated `app.rovo` metadata warning — the installed manifest schema 13.11.0 rejects that field, and it is required from 5 Jan 2027).
