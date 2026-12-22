@@ -47,6 +47,9 @@ export const styles = {
     borderRadius: "radius.small",
     padding: "space.150",
   }),
+  modalBody: xcss({
+    padding: "space.300",
+  }),
 };
 
 export function Card({ children, subtle = false, inset = false }) {

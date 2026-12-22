@@ -531,7 +531,7 @@ function looksLikeConcreteMechanism(value, config) {
     const lower = value.toLowerCase();
     return config.keywords.mechanism_terms.some((t) => lower.includes(t.toLowerCase()));
 }
-function describeDeterministic(checks, evidence) {
+function describeDeterministic(checks, evidence, det, ownerStatus = null) {
     const confirmed = [];
     if (checks.owner_ok && evidence.owner)
         confirmed.push(`owner ${evidence.owner}`);
@@ -541,6 +541,23 @@ function describeDeterministic(checks, evidence) {
         confirmed.push(`mechanism ${evidence.mechanism}`);
     if (confirmed.length)
         return `Confirmed ${confirmed.join(", ")}.`;
+    const rejected = [];
+    if (det?.dateWasPast && det.date) {
+        rejected.push(`The date ${det.date} is in the past; use a future date.`);
+    }
+    if (det?.ownerCandidate && !checks.owner_ok) {
+        if (ownerStatus === "not_found") {
+            rejected.push(`The owner "${det.ownerCandidate}" was not found on this Jira site.`);
+        }
+        else if (ownerStatus === "unverified") {
+            rejected.push(`The owner "${det.ownerCandidate}" could not be verified in the Jira user directory.`);
+        }
+    }
+    if (det?.mechanismCandidate && !checks.mechanism_ok) {
+        rejected.push(`The named mechanism "${det.mechanismCandidate}" is too generic; cite a ticket key, URL, runbook, feature flag, or test suite.`);
+    }
+    if (rejected.length)
+        return rejected.join(" ");
     return "No specific owner, concrete date, or named mechanism found in the answer.";
 }
 /**
@@ -560,6 +577,7 @@ export async function judgeAnswer(input) {
         date: det.dateConfirmed ? det.date : null,
         mechanism: det.mechanismConfirmed ? det.mechanismCandidate : null,
     };
+    let ownerStatus = null;
     if (!det.ownerConfirmed && det.ownerCandidate && input.resolveOwner) {
         try {
             const resolved = await input.resolveOwner(det.ownerCandidate);
@@ -567,9 +585,12 @@ export async function judgeAnswer(input) {
                 checks.owner_ok = true;
                 evidence.owner = det.ownerCandidate;
             }
+            else {
+                ownerStatus = "not_found";
+            }
         }
         catch {
-            // Directory lookup failures never grant an accept.
+            ownerStatus = "unverified";
         }
     }
     if (det.unanswered) {
@@ -661,7 +682,7 @@ export async function judgeAnswer(input) {
     const anyConfirmed = checks.owner_ok || checks.date_ok || checks.mechanism_ok;
     if (!llmUsed || llmVerdict === undefined) {
         verdict = anyConfirmed ? "accepted" : "vague";
-        reason = describeDeterministic(checks, evidence);
+        reason = describeDeterministic(checks, evidence, det, ownerStatus);
     }
     else if (llmVerdict === "unanswered") {
         verdict = "unanswered";
@@ -670,11 +691,11 @@ export async function judgeAnswer(input) {
     else if (llmVerdict === "accepted") {
         if (anyConfirmed) {
             verdict = "accepted";
-            reason = llmReason ?? describeDeterministic(checks, evidence);
+            reason = llmReason ?? describeDeterministic(checks, evidence, det, ownerStatus);
         }
         else {
             verdict = "vague";
-            reason = "No specific owner, concrete date, or named mechanism was confirmed in the answer.";
+            reason = describeDeterministic(checks, evidence, det, ownerStatus);
         }
     }
     else {

@@ -388,6 +388,7 @@ describe("challengeService interview and review gate", () => {
     const [ownershipCall, testingCall] = jira.state.createIssueCalls;
     expect(ownershipCall.project).toEqual({ key: "PROJ" });
     expect(ownershipCall.issuetype).toEqual({ name: "Task" });
+    expect(ownershipCall.parent).toEqual({ key: KEY });
     expect(ownershipCall.summary).toBe("Owners for refunds UI are still unclear");
     expect(ownershipCall.labels).toEqual(["premortem", "premortem-risk", "premortem-ownership"]);
     expect(ownershipCall.assignee).toEqual({ accountId: "acct-sam" });
@@ -405,6 +406,16 @@ describe("challengeService interview and review gate", () => {
     for (const issue of res.session.confirm.createdIssues) {
       expect(issue.key).toMatch(/^PROJ-\d+$/);
       expect(issue.url).toBe(`https://example.atlassian.net/browse/${issue.key}`);
+    }
+    expect(jira.state.linkIssueCalls).toHaveLength(2);
+    expect(jira.state.linkIssueCalls).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ targetKey: KEY }),
+      ]),
+    );
+    for (const link of jira.state.linkIssueCalls) {
+      expect(link.targetKey).toBe(KEY);
+      expect(res.session.confirm.createdIssues.some((issue) => issue.key === link.issueKey)).toBe(true);
     }
 
     // Idempotent retry creates nothing new.
@@ -433,6 +444,39 @@ describe("challengeService interview and review gate", () => {
     const attempts = jira.state.createIssueCalls.map((c) => c.issuetype.name);
     expect(attempts).toEqual(["Task", "Story", "Task", "Story", "Task", "Story"]);
     expect(res.session.confirm.createdIssues.every((i) => /^PROJ-\d+$/.test(i.key))).toBe(true);
+  });
+
+  it("creates the risk issue without a parent when the project rejects the parent field and still links it to the epic", async () => {
+    const { ctx, jira } = await setup();
+    await runInterview(ctx);
+    jira.state.failParentField = true;
+    const res = await confirmReview(ctx, { epicKey: KEY, spaceId: "space-1" });
+    expect(res.session.confirm.createdIssues).toHaveLength(3);
+    const createdWithoutParent = jira.state.createIssueCalls.filter((c) => !c.parent);
+    expect(createdWithoutParent).toHaveLength(3);
+    expect(jira.state.linkIssueCalls).toHaveLength(3);
+    expect(jira.state.linkIssueCalls.every((l) => l.targetKey === KEY)).toBe(true);
+  });
+
+  it("explains a past date and an owner who is not on the site", async () => {
+    const { ctx } = await setup();
+    let res = await startChallenge(ctx, { epicKey: KEY });
+    const dim = res.session.question.dimension;
+    res = await submitAnswer(ctx, {
+      epicKey: KEY,
+      dimension: dim,
+      answer: "We will finish this by 2026-01-15.",
+    });
+    expect(res.session.verdicts[dim].verdict).toBe("vague");
+    expect(res.session.verdicts[dim].reason).toMatch(/2026-01-15 is in the past/i);
+
+    res = await submitAnswer(ctx, {
+      epicKey: KEY,
+      dimension: dim,
+      answer: "Owner: Kwame Osei will handle it.",
+    });
+    expect(res.session.verdicts[dim].verdict).toBe("vague");
+    expect(res.session.verdicts[dim].reason).toMatch(/Kwame Osei.*not found on this Jira site/i);
   });
 
   it("rejects reviews before the interview is finished", async () => {

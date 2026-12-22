@@ -1130,57 +1130,59 @@ export default function IssuePanelApp() {
       <ModalTransition>
         {showWorkspace && (
           <Modal title={workspaceTitle} width="fullscreen" onClose={closeWorkspace}>
-            <Stack space="space.200">
-              {editRisk ? (
-                <EditRiskPanel
-                  risk={editRisk}
-                  review={session.review?.[editRisk.type]}
-                  onBack={() => setEditRisk(null)}
-                  onSave={async (patch) => {
-                    const ok = await saveReview(editRisk.type, patch);
-                    if (ok) setEditRisk(null);
-                    return ok;
-                  }}
-                />
-              ) : dismissRisk ? (
-                <DismissRiskPanel
-                  risk={dismissRisk}
-                  onBack={() => setDismissRisk(null)}
-                  onDismiss={async (reason) => {
-                    const ok = await saveReview(dismissRisk.type, {
-                      decision: "dismissed",
-                      dismissalReason: reason,
-                    });
-                    if (ok) setDismissRisk(null);
-                    return ok;
-                  }}
-                />
-              ) : session.status === "in_challenge" ? (
-                <InterviewWorkspace
-                  session={session}
-                  answer={answer}
-                  setAnswer={setAnswer}
-                  onSubmit={submit}
-                  onSkip={skip}
-                  onNext={next}
-                  busy={busy}
-                />
-              ) : (
-                <ReviewWorkspace
-                  session={session}
-                  spaces={spaces}
-                  spacesError={spacesError}
-                  spacesLoading={spacesLoading}
-                  spaceId={spaceId}
-                  setSpaceId={setSpaceId}
-                  onSaveReview={saveReview}
-                  onConfirm={confirm}
-                  onEditRisk={setEditRisk}
-                  onDismissRisk={setDismissRisk}
-                  busy={busy}
-                />
-              )}
-            </Stack>
+            <Box xcss={styles.modalBody}>
+              <Stack space="space.200">
+                {editRisk ? (
+                  <EditRiskPanel
+                    risk={editRisk}
+                    review={session.review?.[editRisk.type]}
+                    onBack={() => setEditRisk(null)}
+                    onSave={async (patch) => {
+                      const ok = await saveReview(editRisk.type, patch);
+                      if (ok) setEditRisk(null);
+                      return ok;
+                    }}
+                  />
+                ) : dismissRisk ? (
+                  <DismissRiskPanel
+                    risk={dismissRisk}
+                    onBack={() => setDismissRisk(null)}
+                    onDismiss={async (reason) => {
+                      const ok = await saveReview(dismissRisk.type, {
+                        decision: "dismissed",
+                        dismissalReason: reason,
+                      });
+                      if (ok) setDismissRisk(null);
+                      return ok;
+                    }}
+                  />
+                ) : session.status === "in_challenge" ? (
+                  <InterviewWorkspace
+                    session={session}
+                    answer={answer}
+                    setAnswer={setAnswer}
+                    onSubmit={submit}
+                    onSkip={skip}
+                    onNext={next}
+                    busy={busy}
+                  />
+                ) : (
+                  <ReviewWorkspace
+                    session={session}
+                    spaces={spaces}
+                    spacesError={spacesError}
+                    spacesLoading={spacesLoading}
+                    spaceId={spaceId}
+                    setSpaceId={setSpaceId}
+                    onSaveReview={saveReview}
+                    onConfirm={confirm}
+                    onEditRisk={setEditRisk}
+                    onDismissRisk={setDismissRisk}
+                    busy={busy}
+                  />
+                )}
+              </Stack>
+            </Box>
           </Modal>
         )}
       </ModalTransition>

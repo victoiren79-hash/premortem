@@ -142,6 +142,31 @@ describe("judgeAnswer", () => {
     expect(res.checks).toEqual({ owner_ok: false, date_ok: false, mechanism_ok: false });
   });
 
+  it("explains when a date is in the past or a named owner is not on the site", async () => {
+    const past = await judgeAnswer({
+      dimension: "rollback",
+      question: "What is your rollback plan?",
+      answer: "We will finish this by 2026-12-01.",
+      asOf: AS_OF,
+      config: CONFIG,
+      knownPeople: PEOPLE,
+    });
+    expect(past.verdict).toBe("vague");
+    expect(past.reason).toMatch(/2026-12-01 is in the past/i);
+
+    const unknownOwner = await judgeAnswer({
+      dimension: "rollback",
+      question: "Who owns the rollback plan?",
+      answer: "Owner: Kwame Osei will handle it.",
+      asOf: AS_OF,
+      config: CONFIG,
+      knownPeople: PEOPLE,
+      resolveOwner: async () => false,
+    });
+    expect(unknownOwner.verdict).toBe("vague");
+    expect(unknownOwner.reason).toMatch(/Kwame Osei.*not found on this Jira site/i);
+  });
+
   it("keeps empty answers unanswered without calling the LLM", async () => {
     let called = false;
     const llm = (async () => {

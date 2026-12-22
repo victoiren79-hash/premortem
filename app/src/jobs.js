@@ -1,7 +1,7 @@
 import { createForgeContext } from "./context.js";
 import { calibrateLivePredictions } from "./services/dataService.js";
 import { resolveInvocationIdentifiers } from "./services/validation.js";
-import { getPredictionGroup } from "./services/storage.js";
+import { getPredictionGroup, getSession } from "./services/storage.js";
 
 /** Hourly scheduled trigger: grade live predictions for closed epics (runs without a user context). */
 export async function scheduledCalibration(request = {}, context = {}) {
@@ -26,6 +26,11 @@ export async function epicUpdated(event, context = {}) {
     const group = await getPredictionGroup(ctx.store, "live", key);
     if (!group || !Array.isArray(group.predictions) || !group.predictions.some((p) => !p.outcome)) {
       return;
+    }
+    if (group.confirmed === false) return;
+    if (group.confirmed !== true) {
+      const session = await getSession(ctx.store, key);
+      if (session && !session.confirm?.completed) return;
     }
     const result = await calibrateLivePredictions(ctx, { epicKey: key, limit: 1 });
     console.log("[premortem] epic updated calibration", key, JSON.stringify(result.calibration));

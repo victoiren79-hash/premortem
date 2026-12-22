@@ -614,12 +614,37 @@ function looksLikeConcreteMechanism(value: string, config: PremortemConfig): boo
   return config.keywords.mechanism_terms.some((t) => lower.includes(t.toLowerCase()));
 }
 
-function describeDeterministic(checks: JudgeChecks, evidence: JudgeEvidence): string {
+type OwnerCheckStatus = "not_found" | "unverified" | null;
+
+function describeDeterministic(
+  checks: JudgeChecks,
+  evidence: JudgeEvidence,
+  det?: RuleEvidence,
+  ownerStatus: OwnerCheckStatus = null,
+): string {
   const confirmed: string[] = [];
   if (checks.owner_ok && evidence.owner) confirmed.push(`owner ${evidence.owner}`);
   if (checks.date_ok && evidence.date) confirmed.push(`date ${evidence.date}`);
   if (checks.mechanism_ok && evidence.mechanism) confirmed.push(`mechanism ${evidence.mechanism}`);
   if (confirmed.length) return `Confirmed ${confirmed.join(", ")}.`;
+
+  const rejected: string[] = [];
+  if (det?.dateWasPast && det.date) {
+    rejected.push(`The date ${det.date} is in the past; use a future date.`);
+  }
+  if (det?.ownerCandidate && !checks.owner_ok) {
+    if (ownerStatus === "not_found") {
+      rejected.push(`The owner "${det.ownerCandidate}" was not found on this Jira site.`);
+    } else if (ownerStatus === "unverified") {
+      rejected.push(`The owner "${det.ownerCandidate}" could not be verified in the Jira user directory.`);
+    }
+  }
+  if (det?.mechanismCandidate && !checks.mechanism_ok) {
+    rejected.push(
+      `The named mechanism "${det.mechanismCandidate}" is too generic; cite a ticket key, URL, runbook, feature flag, or test suite.`,
+    );
+  }
+  if (rejected.length) return rejected.join(" ");
   return "No specific owner, concrete date, or named mechanism found in the answer.";
 }
 
@@ -657,15 +682,18 @@ export async function judgeAnswer(input: JudgeInput): Promise<JudgeResult> {
     mechanism: det.mechanismConfirmed ? det.mechanismCandidate : null,
   };
 
+  let ownerStatus: OwnerCheckStatus = null;
   if (!det.ownerConfirmed && det.ownerCandidate && input.resolveOwner) {
     try {
       const resolved = await input.resolveOwner(det.ownerCandidate);
       if (resolved) {
         checks.owner_ok = true;
         evidence.owner = det.ownerCandidate;
+      } else {
+        ownerStatus = "not_found";
       }
     } catch {
-      // Directory lookup failures never grant an accept.
+      ownerStatus = "unverified";
     }
   }
 
@@ -766,17 +794,17 @@ export async function judgeAnswer(input: JudgeInput): Promise<JudgeResult> {
 
   if (!llmUsed || llmVerdict === undefined) {
     verdict = anyConfirmed ? "accepted" : "vague";
-    reason = describeDeterministic(checks, evidence);
+    reason = describeDeterministic(checks, evidence, det, ownerStatus);
   } else if (llmVerdict === "unanswered") {
     verdict = "unanswered";
     reason = llmReason ?? "The answer does not address the question.";
   } else if (llmVerdict === "accepted") {
     if (anyConfirmed) {
       verdict = "accepted";
-      reason = llmReason ?? describeDeterministic(checks, evidence);
+      reason = llmReason ?? describeDeterministic(checks, evidence, det, ownerStatus);
     } else {
       verdict = "vague";
-      reason = "No specific owner, concrete date, or named mechanism was confirmed in the answer.";
+      reason = describeDeterministic(checks, evidence, det, ownerStatus);
     }
   } else {
     verdict = "vague";

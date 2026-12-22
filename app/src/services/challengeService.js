@@ -361,15 +361,27 @@ export async function startChallenge(ctx, payload = {}) {
     source: epic.source,
     createdAt: now,
   });
-  await savePredictionGroup(ctx.store, {
-    epicKey: key,
-    origin: "live",
-    source: epic.source,
-    projectKey,
-    predictions,
-  });
+  await savePredictionGroup(
+    ctx.store,
+    {
+      epicKey: key,
+      origin: "live",
+      source: epic.source,
+      projectKey,
+      confirmed: false,
+      predictions,
+    },
+    { updateIndex: false },
+  );
   await saveSession(ctx.store, session);
   return await getEpicState(ctx, { epicKey: key });
+}
+
+async function markPredictionsConfirmed(ctx, epicKey) {
+  const group = await getPredictionGroup(ctx.store, "live", epicKey);
+  if (!group) return;
+  if (group.confirmed === true) return;
+  await savePredictionGroup(ctx.store, { ...group, confirmed: true });
 }
 
 async function advanceAfterVerdict(ctx, session) {
@@ -635,11 +647,38 @@ function renderGraphContextHtml(graphContext) {
   )}. ${bits.join(" · ")}</p>`;
 }
 
-async function createRiskIssue(ctx, projectKey, fields) {
+function siteBaseFromSourceUrl(url) {
+  if (!url || !url.includes("/browse/")) return "";
+  const base = url.split("/browse/")[0].replace(/\/+$/, "");
+  if (/^https?:\/\/api\.atlassian\.com\/ex\/jira\//i.test(base)) return "";
+  return base;
+}
+
+async function createRiskIssue(ctx, projectKey, fields, epicKey) {
   const tried = [];
   const triedTypes = new Set();
+  let parentRejected = false;
+
   const attempt = async (issueTypeName) => {
     triedTypes.add(String(issueTypeName).toLowerCase());
+    if (!parentRejected && epicKey) {
+      try {
+        return await ctx.jira.createIssue({
+          ...fields,
+          parent: { key: epicKey },
+          issuetype: { name: issueTypeName },
+        });
+      } catch (err) {
+        if (err?.status !== 400) throw err;
+        const detail = `${err.message ?? ""} ${err.detail ?? ""}`.toLowerCase();
+        if (/parent|epic\s*link/.test(detail)) {
+          parentRejected = true;
+        } else {
+          tried.push(err.message);
+          return null;
+        }
+      }
+    }
     try {
       return await ctx.jira.createIssue({ ...fields, issuetype: { name: issueTypeName } });
     } catch (err) {
@@ -682,6 +721,7 @@ export async function confirmReview(ctx, payload = {}) {
     throw new Error("Answer or skip all five questions before confirming the brief.");
   }
   if (session.confirm?.completed) {
+    await markPredictionsConfirmed(ctx, key);
     return await getEpicState(ctx, { epicKey: key });
   }
   const spaceId = String(payload.spaceId ?? "").trim();
@@ -730,6 +770,14 @@ export async function confirmReview(ctx, payload = {}) {
   }
 
   // 2) Jira risk issues for approved risks (skipped if already created)
+  let siteBase = siteBaseFromSourceUrl(session.epicRecord.sourceUrl);
+  if (!siteBase && typeof ctx.jira.getSiteBase === "function") {
+    try {
+      siteBase = await ctx.jira.getSiteBase();
+    } catch {
+      siteBase = "";
+    }
+  }
   const approved = session.pack.risks.filter(
     (r) => (session.review?.[r.type]?.decision ?? "approved") === "approved",
   );
@@ -752,15 +800,19 @@ export async function confirmReview(ctx, payload = {}) {
     };
     if (review.assignee?.accountId) fields.assignee = { accountId: review.assignee.accountId };
 
-    const created = await createRiskIssue(ctx, session.projectKey, fields);
-    const base = session.epicRecord.sourceUrl?.includes("/browse/")
-      ? session.epicRecord.sourceUrl.split("/browse/")[0]
-      : null;
+    const created = await createRiskIssue(ctx, session.projectKey, fields, key);
+    if (typeof ctx.jira.linkIssues === "function") {
+      try {
+        await ctx.jira.linkIssues(created.key, key);
+      } catch (err) {
+        console.warn("[premortem] risk issue link failed", created.key, key, err?.message);
+      }
+    }
     confirm.createdIssues.push({
       type: risk.type,
       key: created.key,
       id: created.id,
-      url: base ? `${base}/browse/${created.key}` : null,
+      url: siteBase ? `${siteBase}/browse/${created.key}` : null,
       summary,
       assignee: review.assignee ?? null,
     });
@@ -773,6 +825,7 @@ export async function confirmReview(ctx, payload = {}) {
   session.confirm = confirm;
   session.status = "tracking";
   await saveSession(ctx.store, session);
+  await markPredictionsConfirmed(ctx, key);
   return await getEpicState(ctx, { epicKey: key });
 }
 

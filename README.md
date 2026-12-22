@@ -31,7 +31,7 @@ More speed and more AI do not ship with confidence unless teams use the context 
 2. **Evidence, not opinions.** Deterministic signals measure slip against a delivery baseline, children added after kickoff, ownership churn, reopened issues, post-release bugs, and late cross-component dependencies. Every precedent risk cites the real issue keys that produced its rate. Without enough comparable history, it says **insufficient precedent** and runs structural checks only.
 3. **Strict interview + Judge.** Five questions — dependencies, scope, ownership, rollback, testing — ordered by the strongest evidence. An answer is accepted only with a verified person, a concrete future date, or a named mechanism (ticket key, URL, runbook, feature flag, test suite). Vague answers are rejected; skipped questions stay flagged; longer answers never score higher.
 4. **Review, then confirm.** Review the readiness summary and proposed risks; approve, edit (including owner) or dismiss with a reason. **Nothing is written to Jira or Confluence until you click Confirm & create.** Confirming creates the Confluence readiness brief and the approved Jira risk issues, idempotently.
-5. **Grade its own predictions.** Predictions are stored at challenge time. An hourly Forge trigger and an `avi:jira:updated:issue` trigger grade them **hit**, **miss**, **unknown** or **pending** using the same deterministic signals as the backtest. **Unknown is never counted as a hit.**
+5. **Grade its own predictions.** Predictions are stored at challenge time and enter the track record only once the challenge is confirmed. An hourly Forge trigger and an `avi:jira:updated:issue` trigger grade them **hit**, **miss**, **unknown** or **pending** using the same deterministic signals as the backtest. **Unknown is never counted as a hit.**
 6. **Track record.** The project page → **More** → **Premortem track record** shows live results next to a time-forward backtest on real public Jira history, with per-type hit rate, base rate, lift, confidence tiers, filters, provenance labels and real citations.
 
 ### Built for the place teams already work
@@ -113,7 +113,7 @@ skills/premortem/         Open-source MCP agent skill
 
 ```bash
 npm install
-npm test            # 163 tests in 14 files (106 core + 57 Forge-service/UI-model flows)
+npm test            # 168 tests in 14 files (107 core + 61 Forge-service/UI-model flows)
 npm run typecheck   # TypeScript core typecheck
 npm run judge-eval  # regenerate data/judge-eval.json + docs/judge-eval.md
 npm run backtest    # regenerate data/backtest.json + docs/backtest-report.md
@@ -122,7 +122,7 @@ npm run build       # compile core + sync vendor/data into app/
 
 | Check | Result |
 |---|---|
-| Automated tests (`npm test`) | **163 passed** across 14 files (core engine, signals, Judge, questions, brief, calibration, backtest + Forge service flows and pure UI view models with in-memory KVS/Jira/Confluence/LLM/Graph fakes) |
+| Automated tests (`npm test`) | **168 passed** across 14 files (core engine, signals, Judge, questions, brief, calibration, backtest + Forge service flows and pure UI view models with in-memory KVS/Jira/Confluence/LLM/Graph fakes) |
 | Core typecheck | clean |
 | Manifest / lint | manifest schema validation passes; logged-in `forge lint`: 0 errors, 1 future-dated `app.rovo` metadata warning (the installed manifest schema 13.11.0 rejects that field; required from 5 Jan 2027) |
 | Backtest over real Apache Jira data | 145 closed epics replayed, 29 precedent (20.0% coverage), 55 flagged predictions, 24 hits / 31 misses / 0 unknown, **43.6% precision vs 27.9% base rate (1.57× lift)**; 30% recency holdout 33.3% vs 25.3% (1.32×); per-type tiers honest (see below) |

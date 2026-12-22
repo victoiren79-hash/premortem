@@ -188,6 +188,34 @@ describe("mapLiveEpic", () => {
     expect(record.baselineDue).toBeUndefined();
     expect(record.baselineSource).toBe("none");
   });
+
+  it("ignores the Forge API gateway self address and uses the site base for browse links", () => {
+    const epicIssue = rawIssue({
+      key: "PROJ-100",
+      summary: "Gateway epic",
+      issuetype: "Epic",
+      created: "2026-01-05T09:00:00.000Z",
+      issuelinks: [outwardLink("PLAT-700")],
+    });
+    epicIssue.self = "https://api.atlassian.com/ex/jira/11111111-2222-3333-4444-555555555555/rest/api/3/issue/10001";
+    const target = rawIssue({
+      id: "20001",
+      key: "PLAT-700",
+      summary: "Platform work",
+      created: "2026-01-10T08:00:00.000Z",
+      resolutiondate: "2026-03-20T08:00:00.000Z",
+      projectKey: "PLAT",
+      components: ["Platform"],
+    });
+    const record = mapLiveEpic({
+      epicIssue,
+      targetIssues: new Map([["PLAT-700", target]]),
+      statusMap: STATUS_MAP,
+      siteBase: "https://example.atlassian.net/",
+    });
+    expect(record.sourceUrl).toBe("https://example.atlassian.net/browse/PROJ-100");
+    expect(record.links[0].url).toBe("https://example.atlassian.net/browse/PLAT-700");
+  });
 });
 
 describe("link and page helpers", () => {
@@ -276,5 +304,20 @@ describe("fetchLiveEpic", () => {
     expect(record.linkedPageIds).toEqual([]);
     expect(record.baselineDue).toBe("2026-03-31T23:59:59.000Z");
     warn.mockRestore();
+  });
+
+  it("asks Jira for the site base URL when the issue self address is the API gateway", async () => {
+    const epicIssue = rawIssue({
+      id: "10001",
+      key: "PROJ-100",
+      summary: "Gateway epic",
+      issuetype: "Epic",
+      created: "2026-01-05T09:00:00.000Z",
+    });
+    epicIssue.self = "https://api.atlassian.com/ex/jira/11111111-2222-3333-4444-555555555555/rest/api/3/issue/10001";
+    const jira = createFakeJira({ epicIssue });
+    jira.getSiteBase = async () => "https://site.example.atlassian.net";
+    const record = await fetchLiveEpic(jira, "PROJ-100");
+    expect(record.sourceUrl).toBe("https://site.example.atlassian.net/browse/PROJ-100");
   });
 });

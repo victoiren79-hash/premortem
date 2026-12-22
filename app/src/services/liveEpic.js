@@ -125,10 +125,21 @@ export function parseConfluencePageIds(remoteLinks) {
   return ids;
 }
 
-export function deriveSiteBase(issue) {
+function normalizeSiteBase(value) {
+  const base = String(value ?? "").trim().replace(/\/+$/, "");
+  if (!base) return "";
+  // Forge's requestJira returns self links through the API gateway
+  // (api.atlassian.com/ex/jira/{cloudId}/...), which is not a browser URL.
+  if (/^https?:\/\/api\.atlassian\.com\/ex\/jira\//i.test(base)) return "";
+  return base;
+}
+
+export function deriveSiteBase(issue, fallbackBase = "") {
+  const fallback = normalizeSiteBase(fallbackBase);
+  if (fallback) return fallback;
   const self = issue?.self ?? "";
   const idx = self.indexOf("/rest/api/");
-  if (idx > 0) return self.slice(0, idx);
+  if (idx > 0) return normalizeSiteBase(self.slice(0, idx));
   return "";
 }
 
@@ -143,11 +154,12 @@ export function mapLiveEpic({
   targetIssues = new Map(),
   remoteLinks = [],
   statusMap = {},
+  siteBase = "",
 }) {
   const fields = epicIssue?.fields ?? {};
   const key = epicIssue.key;
   const projectKey = fields.project?.key;
-  const siteBase = deriveSiteBase(epicIssue);
+  const resolvedSiteBase = deriveSiteBase(epicIssue, siteBase);
   const created = iso(fields.created) ?? new Date(0).toISOString();
   const resolvedAt = iso(fields.resolutiondate);
 
@@ -172,7 +184,7 @@ export function mapLiveEpic({
       targetSummary: tf.summary ?? raw.summary,
       createdAt: iso(tf.created) ?? created,
       resolvedAt: iso(tf.resolutiondate) ?? null,
-      url: siteBase ? `${siteBase}/browse/${raw.key}` : undefined,
+      url: resolvedSiteBase ? `${resolvedSiteBase}/browse/${raw.key}` : undefined,
     });
   }
 
@@ -210,7 +222,7 @@ export function mapLiveEpic({
   const record = {
     id: key,
     source: "jira-live",
-    sourceUrl: siteBase ? `${siteBase}/browse/${key}` : undefined,
+    sourceUrl: resolvedSiteBase ? `${resolvedSiteBase}/browse/${key}` : undefined,
     externalId: epicIssue.id ? String(epicIssue.id) : undefined,
     projectKey,
     title: fields.summary ?? key,
@@ -304,6 +316,15 @@ export async function fetchLiveEpic(jira, issueKey, options = {}) {
     console.warn("[premortem] remote links unavailable", err?.message);
   }
 
+  let siteBase = "";
+  if (!deriveSiteBase(epicIssue)) {
+    try {
+      if (typeof jira.getSiteBase === "function") siteBase = await jira.getSiteBase();
+    } catch (err) {
+      console.warn("[premortem] site base lookup unavailable", err?.message);
+    }
+  }
+
   return mapLiveEpic({
     epicIssue,
     childIssues,
@@ -311,5 +332,6 @@ export async function fetchLiveEpic(jira, issueKey, options = {}) {
     targetIssues,
     remoteLinks,
     statusMap,
+    siteBase,
   });
 }

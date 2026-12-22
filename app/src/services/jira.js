@@ -55,6 +55,7 @@ async function errorFromResponse(res, label) {
 export function createJiraClient({ asApp = false } = {}) {
   const client = () => (asApp ? forgeAsApp() : forgeAsUser());
   const statusMapCache = new Map();
+  let siteBasePromise = null;
 
   async function parseJson(res) {
     if (res.status === 204) return null;
@@ -63,6 +64,19 @@ export function createJiraClient({ asApp = false } = {}) {
     } catch {
       return null;
     }
+  }
+
+  async function postIssueLink(inwardIssue, outwardIssue, typeName) {
+    const res = await client().requestJira(route`/rest/api/3/issueLink`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        type: { name: typeName },
+        inwardIssue: { key: inwardIssue },
+        outwardIssue: { key: outwardIssue },
+      }),
+    });
+    if (!res.ok) throw await errorFromResponse(res, "Linking Jira issues");
   }
 
   async function searchAll(jql, fields, maxResults = 100) {
@@ -88,6 +102,23 @@ export function createJiraClient({ asApp = false } = {}) {
 
   return {
     asApp,
+
+    async getSiteBase() {
+      if (!siteBasePromise) {
+        siteBasePromise = (async () => {
+          try {
+            const res = await client().requestJira(route`/rest/api/3/serverInfo`);
+            if (!res.ok) return "";
+            const json = await parseJson(res);
+            const base = String(json?.baseUrl ?? "").trim().replace(/\/+$/, "");
+            return /^https?:\/\//i.test(base) ? base : "";
+          } catch {
+            return "";
+          }
+        })();
+      }
+      return await siteBasePromise;
+    },
 
     async getIssue(issueKey) {
       const key = assertIssueKey(issueKey);
@@ -242,6 +273,29 @@ export function createJiraClient({ asApp = false } = {}) {
       });
       if (!res.ok) throw await errorFromResponse(res, "Creating Jira issue");
       return await parseJson(res);
+    },
+
+    async linkIssues(issueKey, targetKey, linkTypeName = "Relates") {
+      const inward = assertIssueKey(issueKey);
+      const outward = assertIssueKey(targetKey);
+      try {
+        await postIssueLink(inward, outward, linkTypeName);
+      } catch (err) {
+        if (err?.status !== 400) throw err;
+        // Some sites rename or customise the issue link types; look up the closest match once.
+        const res = await client().requestJira(route`/rest/api/3/issueLinkType`);
+        if (!res.ok) throw err;
+        const json = await parseJson(res);
+        const types = Array.isArray(json?.issueLinkTypes) ? json.issueLinkTypes : [];
+        const match =
+          types.find((t) => /relat/i.test(String(t?.name ?? ""))) ??
+          types.find((t) => t?.name && !t?.subtask);
+        if (!match?.name || String(match.name).toLowerCase() === String(linkTypeName).toLowerCase()) {
+          throw err;
+        }
+        await postIssueLink(inward, outward, match.name);
+      }
+      return true;
     },
   };
 }

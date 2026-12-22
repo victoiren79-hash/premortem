@@ -20,7 +20,7 @@ import {
   selectCalibrationEntries,
   setLlmEnabled,
 } from "../src/services/dataService.js";
-import { startChallenge } from "../src/services/challengeService.js";
+import { startChallenge, skipQuestion, confirmReview } from "../src/services/challengeService.js";
 import { replaceHistorySource } from "../src/services/storage.js";
 
 const KEY = "PROJ-100";
@@ -238,7 +238,18 @@ describe("getTrackRecord with live predictions", () => {
 
     await startChallenge(ctx, { epicKey: KEY });
 
+    // Unconfirmed challenges are not part of the track record yet.
     let record = await getTrackRecord(ctx, { projectKey: "PROJ" });
+    expect(record.live.summary.total).toBe(0);
+    expect(record.live.totalLivePredictions).toBe(0);
+    expect(record.live.summary.pending).toBe(0);
+    expect(record.predictions).toHaveLength(0);
+
+    for (let i = 0; i < 5; i++) await skipQuestion(ctx, { epicKey: KEY });
+    const confirmed = await confirmReview(ctx, { epicKey: KEY, spaceId: "space-1" });
+    expect(confirmed.session.confirm.completed).toBe(true);
+
+    record = await getTrackRecord(ctx, { projectKey: "PROJ" });
     expect(record.live.summary.total).toBe(3);
     expect(record.live.summary.graded).toBe(0);
     expect(record.live.summary.pending).toBe(3);

@@ -163,7 +163,9 @@ export function createFakeJira(initial = {}) {
     closedEpicKeys: initial.closedEpicKeys ?? [],
     users: initial.users ?? [],
     failIssueTypeNames: initial.failIssueTypeNames ?? [],
+    failParentField: initial.failParentField ?? false,
     createIssueCalls: [],
+    linkIssueCalls: [],
     nextIssueNumber: 900,
   };
 
@@ -230,6 +232,11 @@ export function createFakeJira(initial = {}) {
     },
     async createIssue(fields) {
       state.createIssueCalls.push(structuredClone(fields));
+      if (state.failParentField && fields.parent) {
+        const err = new Error("Field 'parent' cannot be set");
+        err.status = 400;
+        throw err;
+      }
       const typeName = fields.issuetype?.name ?? "";
       if (state.failIssueTypeNames.includes(typeName)) {
         const err = new Error(`Issue type '${typeName}' is not valid for this project`);
@@ -244,6 +251,10 @@ export function createFakeJira(initial = {}) {
         key,
         self: `https://example.atlassian.net/rest/api/3/issue/id-${state.nextIssueNumber}`,
       };
+    },
+    async linkIssues(issueKey, targetKey, linkTypeName = "Relates") {
+      state.linkIssueCalls.push({ issueKey, targetKey, linkTypeName });
+      return true;
     },
     async searchClosedEpics(projectKey, limit = 5) {
       const map = byKey();

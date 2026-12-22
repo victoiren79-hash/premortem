@@ -211,12 +211,21 @@ export async function calibrateLivePredictions(ctx, options = {}) {
   };
 
   for (const entry of selected) {
-    stats.checked++;
     const group = await getPredictionGroup(ctx.store, "live", entry.epicKey);
+    if (group?.confirmed === false) continue;
+    const session = await getSession(ctx.store, entry.epicKey);
+    if (
+      group &&
+      group.confirmed !== true &&
+      session &&
+      !session.confirm?.completed
+    ) {
+      continue;
+    }
+    stats.checked++;
     if (!group || !Array.isArray(group.predictions) || group.predictions.length === 0) continue;
     const hasUngraded = group.predictions.some((p) => !p.outcome);
     if (!hasUngraded) {
-      const session = await getSession(ctx.store, entry.epicKey);
       if (session && session.status === "tracking" && session.confirm?.completed) {
         await saveSession(ctx.store, { ...session, status: "graded", gradedAt: now });
       }
@@ -247,7 +256,6 @@ export async function calibrateLivePredictions(ctx, options = {}) {
     const graded = gradePredictionsForEpic(epic, group.predictions, now, ctx.config);
     await savePredictionGroup(ctx.store, { ...group, predictions: graded.predictions });
 
-    const session = await getSession(ctx.store, entry.epicKey);
     if (session) {
       const allGraded =
         graded.predictions.length > 0 && graded.predictions.every((p) => Boolean(p.outcome));
@@ -328,6 +336,14 @@ export async function getTrackRecord(ctx, payload = {}) {
 
   const all = [];
   for (const group of groups) {
+    if (group.origin === "live") {
+      if (group.confirmed === false) continue;
+      if (group.confirmed !== true) {
+        // Older installations indexed live predictions before confirmation; require a confirmed session.
+        const session = await getSession(ctx.store, group.epicKey);
+        if (!session?.confirm?.completed) continue;
+      }
+    }
     for (const prediction of group.predictions ?? []) {
       all.push(decoratePrediction(prediction, group));
     }
